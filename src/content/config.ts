@@ -6,6 +6,7 @@ const blog = defineCollection({
     title: z.string(),
     description: z.string(),
     date: z.coerce.date(),
+    githubRepository: z.string().regex(/^[\w-]+\/[\w.-]+$/).optional(),
     draft: z.boolean().optional()
   }),
 });

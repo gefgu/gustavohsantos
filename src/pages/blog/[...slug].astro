@@ -2,6 +2,8 @@
 import { type CollectionEntry, getCollection } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
+import GitHubCallout from "@components/GitHubCallout.astro";
+import "katex/dist/katex.min.css";
 
 export async function getStaticPaths() {
   const posts = (await getCollection("blog")).filter((p) => !p.data.draft);
@@ -22,6 +24,7 @@ const readingMinutes = remarkPluginFrontmatter.readingMinutes;
     </p>
     <article class="animate">
       <Content />
+      {post.data.githubRepository && <GitHubCallout repository={post.data.githubRepository} />}
     </article>
   </Container>
 </PageLayout>
