@@ -10,13 +10,16 @@ export async function getStaticPaths() {
 type Props = CollectionEntry<"blog">;
 
 const post = Astro.props;
-const { Content } = await post.render();
+const { Content, remarkPluginFrontmatter } = await post.render();
+const readingMinutes = remarkPluginFrontmatter.readingMinutes;
 ---
 
 <PageLayout title={post.data.title} description={post.data.description}>
   <Container>
     <h1 class="animate">{post.data.title}</h1>
-    <p class="meta animate">{post.data.date.toISOString().slice(0, 10)}</p>
+    <p class="meta animate">
+      {post.data.date.toISOString().slice(0, 10)} · {readingMinutes} min read
+    </p>
     <article class="animate">
       <Content />
     </article>
