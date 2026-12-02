@@ -1,0 +1,29 @@
+---
+import { getEntry } from "astro:content";
+import PageLayout from "@layouts/PageLayout.astro";
+import Container from "@components/Container.astro";
+import { authorId, FASTMOB_DESCRIPTION, FASTMOB_PAPER, paperPath } from "../../lib/seo";
+import { SITE } from "@consts";
+
+const project = await getEntry("projects", "1-fastmob");
+const { Content } = await project!.render();
+const metadata = {
+  "@type": "SoftwareSourceCode",
+  name: "Fastkit-Mobility",
+  alternateName: "fastmob",
+  description: FASTMOB_DESCRIPTION,
+  codeRepository: project!.data.url,
+  author: { "@type": "Person", "@id": authorId(), name: SITE.NAME },
+  programmingLanguage: ["Python", "Rust"],
+};
+---
+
+<PageLayout title="fastmob (Fastkit-Mobility) for Python" description={FASTMOB_DESCRIPTION} structuredData={metadata}>
+  <Container>
+    <h1>fastmob (Fastkit-Mobility)</h1>
+    <article class="prose-plain">
+      <Content />
+      <p><a href={paperPath(FASTMOB_PAPER)}>How to cite Fastkit-Mobility</a></p>
+    </article>
+  </Container>
+</PageLayout>

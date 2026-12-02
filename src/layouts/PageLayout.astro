@@ -7,15 +7,19 @@ import { SITE } from "@consts";
 type Props = {
   title: string;
   description: string;
+  image?: string;
+  publishedAt?: string;
+  structuredData?: Record<string, unknown>;
 };
 
-const { title, description } = Astro.props;
+const { title, ...metadata } = Astro.props;
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <Head title={`${title} | ${SITE.NAME}`} description={description} />
+    <Head title={Astro.url.pathname === "/" ? title : `${title} | ${SITE.NAME}`} {...metadata} />
+    <slot name="head" />
   </head>
   <body>
     <Header />

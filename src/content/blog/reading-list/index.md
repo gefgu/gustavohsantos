@@ -1,6 +1,6 @@
 ---
 title: "Reading List"
-description: "Some really good Readings"
+description: "A personal reading list of books and other writing recommended by Gustavo H. Santos."
 date: 2026-01-03
 ---
 # Reading List

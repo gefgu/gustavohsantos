@@ -1,12 +1,14 @@
 ---
 import type { CollectionEntry } from "astro:content";
 
+import { blogPath } from "../lib/seo";
+
 type Props = { entry: CollectionEntry<"blog"> };
 const { entry } = Astro.props;
 const date = entry.data.date.toISOString().slice(0, 10);
 ---
 
-<a href={`/blog/${entry.slug}`} class="row">
-  <time>{date}</time>
+<a href={blogPath(entry.slug)} class="row">
+  <time datetime={date}>{date}</time>
   <span>{entry.data.title}</span>
 </a>

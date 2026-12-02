@@ -6,6 +6,7 @@ const blog = defineCollection({
     title: z.string(),
     description: z.string(),
     date: z.coerce.date(),
+    image: z.string().optional(),
     githubRepository: z.string().regex(/^[\w-]+\/[\w.-]+$/).optional(),
     draft: z.boolean().optional()
   }),
@@ -28,6 +29,7 @@ const papers = defineCollection({
     authors: z.string(),
     venue: z.string(),
     date: z.coerce.date(),
+    description: z.string().optional(),
     pdfUrl: z.string().optional(),
     externalUrl: z.string().optional(),
   }),

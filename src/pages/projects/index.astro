@@ -4,6 +4,8 @@ import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
 import { PROJECTS } from "@consts";
 
+import { FASTMOB_PATH } from "../../lib/seo";
+
 const entries = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
 const projects = await Promise.all(
   entries.map(async (e) => ({ ...e, Content: (await e.render()).Content }))
@@ -16,7 +18,7 @@ const projects = await Promise.all(
     {projects.map((p) => (
       <section class="animate">
         <h2>
-          {p.data.url ? <a href={p.data.url}>{p.data.title}</a> : p.data.title}
+          {p.slug === "1-fastmob" ? <a href={FASTMOB_PATH}>{p.data.title}</a> : p.data.url ? <a href={p.data.url}>{p.data.title}</a> : p.data.title}
           {p.data.tag && <span class="meta">{p.data.tag}</span>}
         </h2>
         <article><p.Content /></article>

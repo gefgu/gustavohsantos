@@ -10,22 +10,22 @@ export const SITE: Site = {
 export const GOATCOUNTER_CODE = "gefgu";
 
 export const HOME: Metadata = {
-  TITLE: "Home",
+  TITLE: "Gustavo H. Santos | Urban Computing & Human Mobility",
   DESCRIPTION: "Urban researcher and engineer. Author of fastmob, a fast mobility analysis library for Python.",
 };
 
 export const BLOG: Metadata = {
-  TITLE: "Blog",
+  TITLE: "Writing on Urban Computing and Software",
   DESCRIPTION: "Notes on research, engineering and reading.",
 };
 
 export const PROJECTS: Metadata = {
-  TITLE: "Projects",
+  TITLE: "Urban Computing and Mobility Software Projects",
   DESCRIPTION: "Open-source libraries and research tools.",
 };
 
 export const PAPERS: Metadata = {
-  TITLE: "Papers",
+  TITLE: "Urban Computing and Human Mobility Publications",
   DESCRIPTION: "Peer-reviewed research on urban computing and social networks.",
 };
 

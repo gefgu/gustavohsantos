@@ -4,9 +4,9 @@ import { SITE } from "@consts";
 const { pathname } = Astro.url;
 const nav = [
   { name: "About", href: "/" },
-  { name: "Writing", href: "/blog" },
-  { name: "Projects", href: "/projects" },
-  { name: "Papers", href: "/papers" },
+  { name: "Writing", href: "/blog/" },
+  { name: "Projects", href: "/projects/" },
+  { name: "Papers", href: "/papers/" },
 ];
 const active = (href: string) =>
   href === "/" ? pathname === "/" : pathname.startsWith(href);

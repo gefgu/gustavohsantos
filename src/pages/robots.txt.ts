@@ -1,10 +1,11 @@
 import type { APIRoute } from "astro";
+import { canonicalUrl } from "../lib/seo";
 
 const robotsTxt = `
 User-agent: *
 Allow: /
 
-Sitemap: ${new URL("sitemap-index.xml", import.meta.env.SITE).href}
+Sitemap: ${canonicalUrl("/sitemap-index.xml")}
 `.trim();
 
 export const GET: APIRoute = () => {

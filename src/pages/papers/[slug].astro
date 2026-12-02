@@ -1,0 +1,59 @@
+---
+import { getCollection, type CollectionEntry } from "astro:content";
+import PageLayout from "@layouts/PageLayout.astro";
+import Container from "@components/Container.astro";
+import { publicationSource } from "../../lib/publications";
+import { SITE } from "@consts";
+import { authorId, canonicalUrl, FASTMOB_PAPER, FASTMOB_PATH, SCHOLAR_PAPER, SCHOLAR_PDF } from "../../lib/seo";
+
+export async function getStaticPaths() {
+  const papers = await getCollection("papers", ({ data }) => Boolean(data.description));
+  return papers.map((paper) => ({ params: { slug: paper.slug }, props: { paper } }));
+}
+
+const { paper } = Astro.props as { paper: CollectionEntry<"papers"> };
+const { title, description, authors, venue, date, pdfUrl, externalUrl } = paper.data;
+const authorNames = authors.split(",").map((name) => name.trim());
+const publishedAt = date.toISOString().slice(0, 10);
+const scholar = paper.slug === SCHOLAR_PAPER;
+const fullText = scholar ? SCHOLAR_PDF : pdfUrl;
+const { Content } = await paper.render();
+const metadata = {
+  "@type": "ScholarlyArticle",
+  headline: title,
+  description,
+  datePublished: publishedAt,
+  author: authorNames.map((name) => ({
+    "@type": "Person", name, ...(name === SITE.NAME && { "@id": authorId() }),
+  })),
+  isPartOf: { "@type": "CreativeWork", name: venue },
+};
+---
+
+<PageLayout title={title} description={description!} publishedAt={publishedAt} structuredData={metadata}>
+  {scholar && (
+    <Fragment slot="head">
+      <meta name="citation_title" content={title} />
+      {authorNames.map((name) => <meta name="citation_author" content={name} />)}
+      <meta name="citation_publication_date" content={publishedAt.slice(0, 4)} />
+      <meta name="citation_conference_title" content={venue} />
+      <meta name="citation_pdf_url" content={canonicalUrl(SCHOLAR_PDF)} />
+    </Fragment>
+  )}
+  <Container>
+    <article class="prose-plain">
+      <h1>{title}</h1>
+      <p>{authors}</p>
+      <p>{venue} · <time datetime={publishedAt}>{publishedAt.slice(0, 4)}</time></p>
+      <p>{description}</p>
+      <Content />
+      <ul>
+        {fullText && <li><a href={fullText}>Read the full paper (PDF)</a></li>}
+        {externalUrl && <li><a href={externalUrl}>{publicationSource(externalUrl)}</a></li>}
+        {scholar && <li><a href="https://arxiv.org/abs/2507.04995">arXiv</a></li>}
+        {paper.slug === FASTMOB_PAPER && <li><a href={FASTMOB_PATH}>Install Fastkit-Mobility</a></li>}
+      </ul>
+    </article>
+    <a href="/papers/">All publications</a>
+  </Container>
+</PageLayout>
