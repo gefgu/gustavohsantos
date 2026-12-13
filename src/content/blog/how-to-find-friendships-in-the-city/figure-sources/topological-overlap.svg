@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 556" width="640" height="556" font-family="Lato, 'DejaVu Sans', sans-serif" role="img">
+<title>Topological overlap of A and B</title>
+<desc>In a six-node aggregate network, A has neighbors B, C, D and B has neighbors A, C, D. They share C and D; the union is A, B, C, D, so overlap is 2/4. A CSR inset shows sorted neighbor lists in one flat array with offsets.</desc>
+<defs><marker id="ah-5f6673" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5f6673"/></marker><marker id="ah-d96f00" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d96f00"/></marker><marker id="ah-1a5ab0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1a5ab0"/></marker><marker id="ah-00667f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00667f"/></marker></defs>
+<rect width="640" height="556" fill="#fff"/>
+<text x="10" y="28" font-size="21" font-weight="700" fill="#111111" text-anchor="start" >Aggregate network</text>
+<line x1="90" y1="90" x2="230" y2="90" stroke="#5f6673" stroke-width="5" />
+<line x1="90" y1="90" x2="34" y2="180" stroke="#1a5ab0" stroke-width="4.5" />
+<line x1="90" y1="90" x2="286" y2="180" stroke="#1a5ab0" stroke-width="4.5" />
+<line x1="230" y1="90" x2="34" y2="180" stroke="#00667f" stroke-width="4.5" />
+<line x1="230" y1="90" x2="286" y2="180" stroke="#00667f" stroke-width="4.5" />
+<line x1="34" y1="180" x2="90" y2="270" stroke="#d3d8df" stroke-width="3" />
+<line x1="286" y1="180" x2="230" y2="270" stroke="#d3d8df" stroke-width="3" />
+<line x1="230" y1="270" x2="90" y2="270" stroke="#d3d8df" stroke-width="3" />
+<circle cx="90" cy="90" r="24" fill="#1a5ab0" stroke="#1a5ab0" stroke-width="3"/>
+<text x="90" y="98" font-size="24" font-weight="700" fill="#fff" text-anchor="middle" >A</text>
+<circle cx="230" cy="90" r="24" fill="#00667f" stroke="#00667f" stroke-width="3"/>
+<text x="230" y="98" font-size="24" font-weight="700" fill="#fff" text-anchor="middle" >B</text>
+<circle cx="34" cy="180" r="24" fill="#d96f00" stroke="#d96f00" stroke-width="3"/>
+<text x="34" y="188" font-size="24" font-weight="700" fill="#fff" text-anchor="middle" >C</text>
+<circle cx="286" cy="180" r="24" fill="#d96f00" stroke="#d96f00" stroke-width="3"/>
+<text x="286" y="188" font-size="24" font-weight="700" fill="#fff" text-anchor="middle" >D</text>
+<circle cx="90" cy="270" r="24" fill="#fff" stroke="#5f6673" stroke-width="3"/>
+<text x="90" y="278" font-size="24" font-weight="700" fill="#111111" text-anchor="middle" >F</text>
+<circle cx="230" cy="270" r="24" fill="#fff" stroke="#5f6673" stroke-width="3"/>
+<text x="230" y="278" font-size="24" font-weight="700" fill="#111111" text-anchor="middle" >E</text>
+<text x="340" y="28" font-size="21" font-weight="700" fill="#111111" text-anchor="start" >Neighbor sets</text>
+<text x="440" y="68" font-size="21" font-weight="700" fill="#5f6673" text-anchor="middle" >A</text>
+<text x="496" y="68" font-size="21" font-weight="700" fill="#5f6673" text-anchor="middle" >B</text>
+<text x="552" y="68" font-size="21" font-weight="700" fill="#5f6673" text-anchor="middle" >C</text>
+<text x="608" y="68" font-size="21" font-weight="700" fill="#5f6673" text-anchor="middle" >D</text>
+<rect x="524" y="78" width="112" height="116" rx="10" fill="#fdebc8" stroke="#d96f00" stroke-width="2.5" />
+<text x="332" y="113" font-size="21" font-weight="700" fill="#1a5ab0" text-anchor="start" >N(A)</text>
+<rect x="417" y="87" width="46" height="38" rx="8" fill="#fff" stroke="#d3d8df" stroke-width="2" stroke-dasharray="4 4"/>
+<text x="440" y="113.35" font-size="21" font-weight="700" fill="#111111" text-anchor="middle" ></text>
+<rect x="473" y="87" width="46" height="38" rx="8" fill="#fff" stroke="#1a5ab0" stroke-width="3"/>
+<text x="496" y="113.35" font-size="21" font-weight="700" fill="#111111" text-anchor="middle" >B</text>
+<rect x="529" y="87" width="46" height="38" rx="8" fill="#fff" stroke="#d96f00" stroke-width="3"/>
+<text x="552" y="113.35" font-size="21" font-weight="700" fill="#111111" text-anchor="middle" >C</text>
+<rect x="585" y="87" width="46" height="38" rx="8" fill="#fff" stroke="#d96f00" stroke-width="3"/>
+<text x="608" y="113.35" font-size="21" font-weight="700" fill="#111111" text-anchor="middle" >D</text>
+<text x="332" y="169" font-size="21" font-weight="700" fill="#00667f" text-anchor="start" >N(B)</text>
+<rect x="417" y="143" width="46" height="38" rx="8" fill="#fff" stroke="#00667f" stroke-width="3"/>
+<text x="440" y="169.35" font-size="21" font-weight="700" fill="#111111" text-anchor="middle" >A</text>
+<rect x="473" y="143" width="46" height="38" rx="8" fill="#fff" stroke="#d3d8df" stroke-width="2" stroke-dasharray="4 4"/>
+<text x="496" y="169.35" font-size="21" font-weight="700" fill="#111111" text-anchor="middle" ></text>
+<rect x="529" y="143" width="46" height="38" rx="8" fill="#fff" stroke="#d96f00" stroke-width="3"/>
+<text x="552" y="169.35" font-size="21" font-weight="700" fill="#111111" text-anchor="middle" >C</text>
+<rect x="585" y="143" width="46" height="38" rx="8" fill="#fff" stroke="#d96f00" stroke-width="3"/>
+<text x="608" y="169.35" font-size="21" font-weight="700" fill="#111111" text-anchor="middle" >D</text>
+<line x1="528" y1="210" x2="632" y2="210" stroke="#d96f00" stroke-width="3" />
+<text x="580" y="236" font-size="21" font-weight="700" fill="#d96f00" text-anchor="middle" >shared = 2</text>
+<line x1="416" y1="252" x2="632" y2="252" stroke="#5f6673" stroke-width="3" />
+<text x="524" y="278" font-size="21" font-weight="700" fill="#5f6673" text-anchor="middle" >union = 4</text>
+<text x="332" y="310" font-size="26" font-weight="700" fill="#111111" text-anchor="start" >overlap = 2 / 4</text>
+<rect x="10" y="336" width="620" height="204" rx="12" fill="#f5f7fa" stroke="#d3d8df" stroke-width="1.5" />
+<text x="22" y="364" font-size="21" font-weight="700" fill="#111111" text-anchor="start" >CSR storage</text>
+<text x="150" y="364" font-size="20" font-weight="400" fill="#5f6673" text-anchor="start" >one flat sorted array</text>
+<text x="10" y="407" font-size="20" font-weight="700" fill="#5f6673" text-anchor="start" >flat</text>
+<text x="10" y="462" font-size="20" font-weight="700" fill="#5f6673" text-anchor="start" >offsets</text>
+<text x="10" y="496" font-size="20" font-weight="700" fill="#5f6673" text-anchor="start" >node</text>
+<rect x="86" y="380" width="33" height="38" rx="0" fill="#cfe0f7" stroke="#5f6673" stroke-width="1.5" />
+<text x="102.5" y="407" font-size="20" font-weight="700" fill="#111111" text-anchor="middle" >B</text>
+<rect x="119" y="380" width="33" height="38" rx="0" fill="#fdebc8" stroke="#5f6673" stroke-width="1.5" />
+<text x="135.5" y="407" font-size="20" font-weight="700" fill="#111111" text-anchor="middle" >C</text>
+<rect x="152" y="380" width="33" height="38" rx="0" fill="#fdebc8" stroke="#5f6673" stroke-width="1.5" />
+<text x="168.5" y="407" font-size="20" font-weight="700" fill="#111111" text-anchor="middle" >D</text>
+<rect x="185" y="380" width="33" height="38" rx="0" fill="#cfe8ee" stroke="#5f6673" stroke-width="1.5" />
+<text x="201.5" y="407" font-size="20" font-weight="700" fill="#111111" text-anchor="middle" >A</text>
+<rect x="218" y="380" width="33" height="38" rx="0" fill="#fdebc8" stroke="#5f6673" stroke-width="1.5" />
+<text x="234.5" y="407" font-size="20" font-weight="700" fill="#111111" text-anchor="middle" >C</text>
+<rect x="251" y="380" width="33" height="38" rx="0" fill="#fdebc8" stroke="#5f6673" stroke-width="1.5" />
+<text x="267.5" y="407" font-size="20" font-weight="700" fill="#111111" text-anchor="middle" >D</text>
+<rect x="284" y="380" width="33" height="38" rx="0" fill="#fff" stroke="#5f6673" stroke-width="1.5" />
+<text x="300.5" y="407" font-size="20" font-weight="700" fill="#111111" text-anchor="middle" >A</text>
+<rect x="317" y="380" width="33" height="38" rx="0" fill="#fff" stroke="#5f6673" stroke-width="1.5" />
+<text x="333.5" y="407" font-size="20" font-weight="700" fill="#111111" text-anchor="middle" >B</text>
+<rect x="350" y="380" width="33" height="38" rx="0" fill="#fff" stroke="#5f6673" stroke-width="1.5" />
+<text x="366.5" y="407" font-size="20" font-weight="700" fill="#111111" text-anchor="middle" >F</text>
+<rect x="383" y="380" width="33" height="38" rx="0" fill="#fff" stroke="#5f6673" stroke-width="1.5" />
+<text x="399.5" y="407" font-size="20" font-weight="700" fill="#111111" text-anchor="middle" >A</text>
+<rect x="416" y="380" width="33" height="38" rx="0" fill="#fff" stroke="#5f6673" stroke-width="1.5" />
+<text x="432.5" y="407" font-size="20" font-weight="700" fill="#111111" text-anchor="middle" >B</text>
+<rect x="449" y="380" width="33" height="38" rx="0" fill="#fff" stroke="#5f6673" stroke-width="1.5" />
+<text x="465.5" y="407" font-size="20" font-weight="700" fill="#111111" text-anchor="middle" >E</text>
+<rect x="482" y="380" width="33" height="38" rx="0" fill="#fff" stroke="#5f6673" stroke-width="1.5" />
+<text x="498.5" y="407" font-size="20" font-weight="700" fill="#111111" text-anchor="middle" >D</text>
+<rect x="515" y="380" width="33" height="38" rx="0" fill="#fff" stroke="#5f6673" stroke-width="1.5" />
+<text x="531.5" y="407" font-size="20" font-weight="700" fill="#111111" text-anchor="middle" >F</text>
+<rect x="548" y="380" width="33" height="38" rx="0" fill="#fff" stroke="#5f6673" stroke-width="1.5" />
+<text x="564.5" y="407" font-size="20" font-weight="700" fill="#111111" text-anchor="middle" >C</text>
+<rect x="581" y="380" width="33" height="38" rx="0" fill="#fff" stroke="#5f6673" stroke-width="1.5" />
+<text x="597.5" y="407" font-size="20" font-weight="700" fill="#111111" text-anchor="middle" >E</text>
+<rect x="86" y="377" width="99" height="44" rx="0" fill="none" stroke="#1a5ab0" stroke-width="3.5" />
+<rect x="185" y="377" width="99" height="44" rx="0" fill="none" stroke="#00667f" stroke-width="3.5" />
+<line x1="86" y1="424" x2="86" y2="436" stroke="#5f6673" stroke-width="2" />
+<text x="86" y="462" font-size="19" font-weight="700" fill="#111111" text-anchor="middle" >0</text>
+<line x1="185" y1="424" x2="185" y2="436" stroke="#5f6673" stroke-width="2" />
+<text x="185" y="462" font-size="19" font-weight="700" fill="#111111" text-anchor="middle" >3</text>
+<line x1="284" y1="424" x2="284" y2="436" stroke="#5f6673" stroke-width="2" />
+<text x="284" y="462" font-size="19" font-weight="700" fill="#111111" text-anchor="middle" >6</text>
+<line x1="383" y1="424" x2="383" y2="436" stroke="#5f6673" stroke-width="2" />
+<text x="383" y="462" font-size="19" font-weight="700" fill="#111111" text-anchor="middle" >9</text>
+<line x1="482" y1="424" x2="482" y2="436" stroke="#5f6673" stroke-width="2" />
+<text x="482" y="462" font-size="19" font-weight="700" fill="#111111" text-anchor="middle" >12</text>
+<line x1="548" y1="424" x2="548" y2="436" stroke="#5f6673" stroke-width="2" />
+<text x="548" y="462" font-size="19" font-weight="700" fill="#111111" text-anchor="middle" >14</text>
+<line x1="614" y1="424" x2="614" y2="436" stroke="#5f6673" stroke-width="2" />
+<text x="614" y="462" font-size="19" font-weight="700" fill="#111111" text-anchor="middle" >16</text>
+<text x="135.5" y="496" font-size="20" font-weight="700" fill="#1a5ab0" text-anchor="middle" >A</text>
+<text x="234.5" y="496" font-size="20" font-weight="700" fill="#00667f" text-anchor="middle" >B</text>
+<text x="333.5" y="496" font-size="20" font-weight="700" fill="#111111" text-anchor="middle" >C</text>
+<text x="432.5" y="496" font-size="20" font-weight="700" fill="#111111" text-anchor="middle" >D</text>
+<text x="515" y="496" font-size="20" font-weight="700" fill="#111111" text-anchor="middle" >E</text>
+<text x="581" y="496" font-size="20" font-weight="700" fill="#111111" text-anchor="middle" >F</text>
+<text x="22" y="528" font-size="20" font-weight="400" fill="#5f6673" text-anchor="start" >A and B intersect two sorted slices: 2 common.</text>
+</svg>

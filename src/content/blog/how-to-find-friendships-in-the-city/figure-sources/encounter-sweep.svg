@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 680" width="640" height="680" font-family="Lato, 'DejaVu Sans', sans-serif" role="img">
+<title>Encounter sweep in one cell</title>
+<desc>Three stays sorted by start. Each new stay sets a cutoff 30 minutes after its start; the min-heap pops stays that end before the cutoff and pairs the new user with the rest. Pairs from all cells merge into one deduplicated daily edge set.</desc>
+<defs><marker id="ah-5f6673" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5f6673"/></marker><marker id="ah-d96f00" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d96f00"/></marker><marker id="ah-1a5ab0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1a5ab0"/></marker><marker id="ah-00667f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00667f"/></marker></defs>
+<rect width="640" height="680" fill="#fff"/>
+<text x="10" y="28" font-size="22" font-weight="700" fill="#111111" text-anchor="start" >Cell X, one day</text>
+<text x="630" y="28" font-size="20" font-weight="400" fill="#5f6673" text-anchor="end" >minimum overlap: 30 min</text>
+<text x="80" y="58" font-size="19" font-weight="400" fill="#5f6673" text-anchor="middle" >09:00</text>
+<line x1="80" y1="64" x2="80" y2="276" stroke="#d3d8df" stroke-width="1.5" />
+<text x="253.333" y="58" font-size="19" font-weight="400" fill="#5f6673" text-anchor="middle" >10:00</text>
+<line x1="253.333" y1="64" x2="253.333" y2="276" stroke="#d3d8df" stroke-width="1.5" />
+<text x="426.667" y="58" font-size="19" font-weight="400" fill="#5f6673" text-anchor="middle" >11:00</text>
+<line x1="426.667" y1="64" x2="426.667" y2="276" stroke="#d3d8df" stroke-width="1.5" />
+<text x="600" y="58" font-size="19" font-weight="400" fill="#5f6673" text-anchor="middle" >12:00</text>
+<line x1="600" y1="64" x2="600" y2="276" stroke="#d3d8df" stroke-width="1.5" />
+<rect x="166.667" y="104" width="173.333" height="112" rx="0" fill="#fdebc8" stroke="none" stroke-width="2" />
+<rect x="340" y="166" width="86.6667" height="112" rx="0" fill="#fdebc8" stroke="none" stroke-width="2" />
+<text x="305.333" y="166" font-size="19" font-weight="700" fill="#d96f00" text-anchor="middle" >A–B</text>
+<text x="383.333" y="228" font-size="19" font-weight="700" fill="#d96f00" text-anchor="middle" >B–C</text>
+<text x="44" y="137" font-size="24" font-weight="700" fill="#111111" text-anchor="middle" >A</text>
+<rect x="80" y="112" width="260" height="34" rx="0" fill="#1a5ab0" stroke="none" stroke-width="2" />
+<text x="44" y="199" font-size="24" font-weight="700" fill="#111111" text-anchor="middle" >B</text>
+<rect x="166.667" y="174" width="260" height="34" rx="0" fill="#1a5ab0" stroke="none" stroke-width="2" />
+<text x="44" y="261" font-size="24" font-weight="700" fill="#111111" text-anchor="middle" >C</text>
+<rect x="340" y="236" width="260" height="34" rx="0" fill="#1a5ab0" stroke="none" stroke-width="2" />
+<rect x="80" y="110" width="86.6667" height="38" rx="0" fill="none" stroke="#d96f00" stroke-width="3.5" />
+<line x1="166.667" y1="100" x2="166.667" y2="276" stroke="#d96f00" stroke-width="2.5" stroke-dasharray="7 5" />
+<circle cx="166.667" cy="84" r="13" fill="#d96f00" stroke="none" stroke-width="2"/>
+<text x="166.667" y="91" font-size="19" font-weight="700" fill="#fff" text-anchor="middle" >1</text>
+<rect x="166.667" y="172" width="86.6667" height="38" rx="0" fill="none" stroke="#d96f00" stroke-width="3.5" />
+<line x1="253.333" y1="100" x2="253.333" y2="276" stroke="#d96f00" stroke-width="2.5" stroke-dasharray="7 5" />
+<circle cx="253.333" cy="84" r="13" fill="#d96f00" stroke="none" stroke-width="2"/>
+<text x="253.333" y="91" font-size="19" font-weight="700" fill="#fff" text-anchor="middle" >2</text>
+<rect x="340" y="234" width="86.6667" height="38" rx="0" fill="none" stroke="#d96f00" stroke-width="3.5" />
+<line x1="426.667" y1="100" x2="426.667" y2="276" stroke="#d96f00" stroke-width="2.5" stroke-dasharray="7 5" />
+<circle cx="426.667" cy="84" r="13" fill="#d96f00" stroke="none" stroke-width="2"/>
+<text x="426.667" y="91" font-size="19" font-weight="700" fill="#fff" text-anchor="middle" >3</text>
+<rect x="170.667" y="117" width="118" height="24" rx="0" fill="#1a5ab0" stroke="none" stroke-width="2" />
+<text x="174.667" y="136" font-size="19" font-weight="400" fill="#fff" text-anchor="start" >09:00–10:30</text>
+<rect x="257.333" y="179" width="118" height="24" rx="0" fill="#1a5ab0" stroke="none" stroke-width="2" />
+<text x="261.333" y="198" font-size="19" font-weight="400" fill="#fff" text-anchor="start" >09:30–11:00</text>
+<rect x="430.667" y="241" width="118" height="24" rx="0" fill="#1a5ab0" stroke="none" stroke-width="2" />
+<text x="434.667" y="260" font-size="19" font-weight="400" fill="#fff" text-anchor="start" >10:30–12:00</text>
+<line x1="344" y1="129" x2="418.667" y2="129" stroke="#d96f00" stroke-width="2.5" marker-end="url(#ah-d96f00)"/>
+<text x="436.667" y="136" font-size="20" font-weight="700" fill="#d96f00" text-anchor="start" >✕ A popped</text>
+<text x="436.667" y="198" font-size="20" font-weight="700" fill="#00667f" text-anchor="start" >✓ B kept</text>
+<rect x="10" y="288" width="24" height="16" rx="0" fill="none" stroke="#d96f00" stroke-width="3" />
+<text x="42" y="302" font-size="20" font-weight="400" fill="#5f6673" text-anchor="start" >new stay's first 30 min</text>
+<line x1="250" y1="296" x2="280" y2="296" stroke="#d96f00" stroke-width="2.5" stroke-dasharray="7 5" />
+<text x="288" y="302" font-size="20" font-weight="400" fill="#5f6673" text-anchor="start" >cutoff: end must be ≥ it</text>
+<text x="10" y="340" font-size="21" font-weight="700" fill="#111111" text-anchor="start" >Min-heap by end time, when each stay starts</text>
+<rect x="10" y="352" width="200" height="112" rx="10" fill="#f5f7fa" stroke="#d3d8df" stroke-width="1.5" />
+<circle cx="30" cy="376" r="13" fill="#d96f00" stroke="none" stroke-width="2"/>
+<text x="30" y="383" font-size="19" font-weight="700" fill="#fff" text-anchor="middle" >1</text>
+<text x="52" y="383" font-size="20" font-weight="700" fill="#111111" text-anchor="start" >cutoff 09:30</text>
+<rect x="65" y="401" width="90" height="32" rx="8" fill="#fff" stroke="#5f6673" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="110" y="423.65" font-size="19" font-weight="400" fill="#5f6673" text-anchor="middle" >empty</text>
+<text x="110" y="453" font-size="20" font-weight="700" fill="#5f6673" text-anchor="middle" >no pair</text>
+<rect x="220" y="352" width="200" height="112" rx="10" fill="#f5f7fa" stroke="#d3d8df" stroke-width="1.5" />
+<circle cx="240" cy="376" r="13" fill="#d96f00" stroke="none" stroke-width="2"/>
+<text x="240" y="383" font-size="19" font-weight="700" fill="#fff" text-anchor="middle" >2</text>
+<text x="262" y="383" font-size="20" font-weight="700" fill="#111111" text-anchor="start" >cutoff 10:00</text>
+<rect x="227" y="401" width="90" height="32" rx="8" fill="#fff" stroke="#1a5ab0" stroke-width="2.5"/>
+<text x="272" y="423.65" font-size="19" font-weight="700" fill="#111111" text-anchor="middle" >A 10:30</text>
+<text x="320" y="453" font-size="20" font-weight="700" fill="#1a5ab0" text-anchor="middle" >pair A–B</text>
+<rect x="430" y="352" width="200" height="112" rx="10" fill="#f5f7fa" stroke="#d3d8df" stroke-width="1.5" />
+<circle cx="450" cy="376" r="13" fill="#d96f00" stroke="none" stroke-width="2"/>
+<text x="450" y="383" font-size="19" font-weight="700" fill="#fff" text-anchor="middle" >3</text>
+<text x="472" y="383" font-size="20" font-weight="700" fill="#111111" text-anchor="start" >cutoff 11:00</text>
+<rect x="437" y="401" width="90" height="32" rx="8" fill="#fdebc8" stroke="#d96f00" stroke-width="2.5"/>
+<text x="482" y="423.65" font-size="19" font-weight="700" fill="#111111" text-anchor="middle" >A 10:30 ✕</text>
+<rect x="533" y="401" width="90" height="32" rx="8" fill="#fff" stroke="#1a5ab0" stroke-width="2.5"/>
+<text x="578" y="423.65" font-size="19" font-weight="700" fill="#111111" text-anchor="middle" >B 11:00</text>
+<text x="530" y="453" font-size="20" font-weight="700" fill="#1a5ab0" text-anchor="middle" >pop A · pair B–C</text>
+<text x="10" y="486" font-size="20" font-weight="400" fill="#5f6673" text-anchor="start" >New stay is pushed after pairing.</text>
+<text x="10" y="524" font-size="21" font-weight="700" fill="#111111" text-anchor="start" >Pairs from every cell merge into one daily edge set</text>
+<rect x="10" y="538" width="250" height="40" rx="10" fill="#f5f7fa" stroke="#d3d8df" stroke-width="1.5" />
+<text x="20" y="565" font-size="19" font-weight="700" fill="#111111" text-anchor="start" >Cell X</text>
+<rect x="111" y="543" width="58" height="30" rx="8" fill="#fff" stroke="#1a5ab0" stroke-width="2.5"/>
+<text x="140" y="564.65" font-size="19" font-weight="700" fill="#111111" text-anchor="middle" >A–B</text>
+<rect x="173" y="543" width="58" height="30" rx="8" fill="#fff" stroke="#1a5ab0" stroke-width="2.5"/>
+<text x="202" y="564.65" font-size="19" font-weight="700" fill="#111111" text-anchor="middle" >B–C</text>
+<rect x="10" y="586" width="250" height="40" rx="10" fill="#f5f7fa" stroke="#d3d8df" stroke-width="1.5" />
+<text x="20" y="613" font-size="19" font-weight="700" fill="#111111" text-anchor="start" >Cell Y</text>
+<rect x="111" y="591" width="58" height="30" rx="8" fill="#fff" stroke="#1a5ab0" stroke-width="2.5"/>
+<text x="140" y="612.65" font-size="19" font-weight="700" fill="#111111" text-anchor="middle" >B–C</text>
+<rect x="173" y="591" width="58" height="30" rx="8" fill="#fff" stroke="#1a5ab0" stroke-width="2.5"/>
+<text x="202" y="612.65" font-size="19" font-weight="700" fill="#111111" text-anchor="middle" >D–E</text>
+<line x1="268" y1="580" x2="322" y2="580" stroke="#5f6673" stroke-width="2.5" marker-end="url(#ah-5f6673)"/>
+<rect x="332" y="538" width="298" height="88" rx="10" fill="#fff" stroke="#1a5ab0" stroke-width="2.5" />
+<text x="344" y="566" font-size="20" font-weight="700" fill="#111111" text-anchor="start" >Day edge set</text>
+<rect x="338" y="580" width="72" height="32" rx="8" fill="#fff" stroke="#1a5ab0" stroke-width="2.5"/>
+<text x="374" y="603" font-size="20" font-weight="700" fill="#111111" text-anchor="middle" >A–B</text>
+<rect x="420" y="580" width="72" height="32" rx="8" fill="#fff" stroke="#1a5ab0" stroke-width="2.5"/>
+<text x="456" y="603" font-size="20" font-weight="700" fill="#111111" text-anchor="middle" >B–C</text>
+<rect x="502" y="580" width="72" height="32" rx="8" fill="#fff" stroke="#1a5ab0" stroke-width="2.5"/>
+<text x="538" y="603" font-size="20" font-weight="700" fill="#111111" text-anchor="middle" >D–E</text>
+<text x="10" y="664" font-size="20" font-weight="400" fill="#5f6673" text-anchor="start" >B–C appears in both cells, stored once.</text>
+</svg>
