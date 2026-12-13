@@ -2,6 +2,7 @@
 import Head from "@components/Head.astro";
 import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
+import BackToTop from "@components/BackToTop.astro";
 import { SITE } from "@consts";
 
 type Props = {
@@ -27,5 +28,6 @@ const { title, ...metadata } = Astro.props;
       <slot />
     </main>
     <Footer />
+    <BackToTop />
   </body>
 </html>

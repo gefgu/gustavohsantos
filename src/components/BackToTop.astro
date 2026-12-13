@@ -1,0 +1,101 @@
+---
+---
+
+<button type="button" id="back-to-top" aria-label="Back to top" title="Back to top" tabindex="-1">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <polyline points="5 15 12 8 19 15"></polyline>
+  </svg>
+</button>
+
+<style>
+  #back-to-top {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    cursor: pointer;
+    color: var(--mut);
+    background: var(--bg);
+    border: 1px solid var(--rule);
+    border-radius: 9999px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(0.5rem);
+    transition:
+      opacity 0.25s ease,
+      visibility 0s linear 0.25s,
+      transform 0.25s ease,
+      color 0.2s ease,
+      border-color 0.2s ease;
+  }
+  #back-to-top.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+  #back-to-top:hover {
+    color: var(--fg);
+    border-color: var(--mut);
+  }
+  #back-to-top:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+  #back-to-top svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #back-to-top {
+      transition: none;
+    }
+  }
+  @media print {
+    #back-to-top {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  // The site uses Astro's ClientRouter, which replaces <body> on navigation, so
+  // listeners live on window/document once and look the button up each time.
+  const sync = () => {
+    const button = document.getElementById("back-to-top");
+    if (!button) return;
+    const show = window.scrollY > window.innerHeight * 1.5;
+    button.classList.toggle("visible", show);
+
+  };
+  let ticking = false;
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        sync();
+      });
+    },
+    { passive: true },
+  );
+  document.addEventListener("click", (event) => {
+    if (!(event.target as Element | null)?.closest("#back-to-top")) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  });
+  document.addEventListener("astro:page-load", sync);
+  sync();
+</script>
