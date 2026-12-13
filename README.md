@@ -18,3 +18,6 @@ npm run build
 ```
 
 Pushing to `main` deploys to GitHub Pages via `.github/workflows/astro.yml`.
+
+## Cross-posting to dev.to
+Posts are cross-posted with `npm run devto`; setup, the new-post checklist and update steps are in [`devto/README.md`](devto/README.md).

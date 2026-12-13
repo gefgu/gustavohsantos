@@ -98,5 +98,9 @@
   {
     "find": "Otherwise, it fallback to",
     "replace": "Otherwise, it falls back to"
+  },
+  {
+    "find": "For reference, this blog post is accompanied by a Github repository (TO BE ADDED) where everything can be reproduced, but all the relevant code snippets are going to appear on the post so you can follow along:",
+    "replace": "All the relevant code snippets appear in the post, so you can follow along:"
   }
 ]

@@ -5,6 +5,7 @@
  *   node scripts/devto.mjs <slug|all>            build markdown + image assets (no network)
  *   node scripts/devto.mjs <slug|all> --send     create/update a DRAFT on dev.to
  *   node scripts/devto.mjs <slug|all> --publish  same, but published (asks you to confirm)
+ *   node scripts/devto.mjs --sync                refresh devto/state.json (URLs, published?) from dev.to
  *
  * Needs DEVTO_API_KEY in .env (git-ignored) for --send / --publish.
  * Post source stays untouched; dev.to-only edits live in devto/polish/<slug>.json.
@@ -24,7 +25,7 @@ const PLACEHOLDERS = /TO BE ADDED|\(CITE\)|\(IMAGE|ADD RANDOM|\bTODO\b|\bFIXME\b
 
 const args = process.argv.slice(2);
 const flags = new Set(args.filter((a) => a.startsWith("--")));
-const target = args.find((a) => !a.startsWith("--"));
+const target = args.find((a) => !a.startsWith("--")) ?? (flags.has("--sync") ? "all" : undefined);
 if (!target) {
   console.error("usage: node scripts/devto.mjs <slug|all> [--send|--publish]");
   process.exit(1);
@@ -196,6 +197,26 @@ async function exists(url) {
   return !!r && r.ok;
 }
 
+async function myArticles() {
+  const res = await fetch("https://dev.to/api/articles/me/all?per_page=1000", {
+    headers: { "api-key": process.env.DEVTO_API_KEY, Accept: "application/vnd.forem.api-v1+json" },
+  });
+  if (!res.ok) die(`dev.to answered ${res.status} when listing your articles`);
+  return res.json();
+}
+
+async function sync() {
+  const state = JSON.parse(fs.readFileSync(rel("devto/state.json"), "utf8"));
+  const mine = await myArticles();
+  for (const [slug, prev] of Object.entries(state)) {
+    const live = mine.find((a) => a.id === prev.id);
+    if (!live) { console.log(`! ${slug}: not found on dev.to`); continue; }
+    state[slug] = { id: live.id, url: live.url, published: !!live.published };
+    console.log(`✔ ${slug}: ${live.published ? "PUBLISHED" : "draft"} ${live.url}`);
+  }
+  fs.writeFileSync(rel("devto/state.json"), JSON.stringify(state, null, 2) + "\n");
+}
+
 async function send(built, publish) {
   const state = JSON.parse(fs.readFileSync(rel("devto/state.json"), "utf8"));
   const { slug, article, assets, canonical, problems } = built;
@@ -209,7 +230,14 @@ async function send(built, publish) {
     rl.close();
     if (answer.trim() !== slug) die("not confirmed; nothing sent.");
   }
-  const prev = state[slug];
+  let prev = state[slug];
+  // Never un-publish: take the live status from dev.to before updating an existing article.
+  if (prev) {
+    const mine = await myArticles();
+    const live = mine.find((a) => a.id === prev.id);
+    if (!live) die(`${slug}: article ${prev.id} not found on your dev.to account (deleted?). Remove it from devto/state.json to create a new one.`);
+    prev = { ...prev, published: !!live.published };
+  }
   const res = await fetch(`https://dev.to/api/articles${prev ? `/${prev.id}` : ""}`, {
     method: prev ? "PUT" : "POST",
     headers: {
@@ -227,6 +255,11 @@ async function send(built, publish) {
 }
 
 loadEnv();
+if (flags.has("--sync")) {
+  if (!process.env.DEVTO_API_KEY) die("DEVTO_API_KEY is not set. Put it in .env (see .env.example).");
+  await sync();
+  process.exit(0);
+}
 const sending = flags.has("--send") || flags.has("--publish");
 if (sending && !process.env.DEVTO_API_KEY) die("DEVTO_API_KEY is not set. Put it in .env (see .env.example).");
 for (const slug of slugs) {
