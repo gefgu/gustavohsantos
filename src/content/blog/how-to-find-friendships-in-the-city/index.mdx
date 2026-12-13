@@ -9,6 +9,8 @@ import Figure from "@components/Figure.astro";
 import map from "./map.png";
 import stayRule from "./stay_rule.png";
 import aggregate from "./aggregate.png";
+import randomReplicas from "./random-replicas.png";
+import roaringPersistence from "./roaring-persistence.png";
 import nulls from "./nulls.png";
 import friends from "./friends.png";
 import meetingDistributions from "./meeting-distributions.png";
@@ -34,16 +36,18 @@ To estimate the social network, we are going to use the RECAST (Random rElations
 
 Before using the RECAST algorithm, we need to identify from the sparse ping data of YJMOB100K the points, the stay points, and then use it to identify the co-presence of people. The figure below describes it:
 
-<Figure src={stayRule} alt="Two timelines showing how pings form stays and where the stays overlap" caption="Caption: Each column is one half hour, each letter a 500m cell. As you can see, points that appear only as 30min are identified as possible transition cells, and gaps up to 1h are filled if the user stayed in the same location. A meeting occurs when both users are staying at the same location at the same time for at least a shared half hour." />
+<Figure src={stayRule} alt="A filled half-hour links two pings, and one shared bin qualifies as an encounter" caption="An overlap of exactly 30 minutes qualifies." />
 
 With this pre-processing ready, we can proceed to the RECAST algorithm. The RECAST algorithm first builds a daily graph, where the the set of nodes are the individuals and the edges represent the pairwise contacts made during that day. In our case, a contact is made if two users are at the same cell at the same 30-min bin on that day.
 
 
 Then it joins all the daily graphs on a single graph, and we count how many times the same edge between a pair of nodes appeared for the regularity computation. In the figure below, we repeat the edges so the count is more clear:
 
-<Figure src={aggregate} alt="Three daily contact graphs combined into one graph" caption="Caption: The day graph is built using the meetings defined on the last part, and then joined in the final daily graph. For reference, the regularity in the A-B pair is 3 / 3, because A and B meet on all days, and the topological overlap is 2 / 4, because A and B share the C and D connections." />
+<Figure src={aggregate} alt="Two daily graphs give A and B two contact days and two shared neighbors" caption="An edge is counted once per day. A and B share two of the four users in their combined neighbor sets." />
 
 To distinguish actual social ties from random encounters, the algorithm now produces random graphs which are going to act as comparison. It can generate the final aggregated graph, preserving the node, edge and degree distribution, but assigning the edges randomly between nodes, or generate the daily graphs preserving the topology and then doing the temporal aggregation - we are going to using this version where the graphs are generated daily and then aggregated.
+
+<Figure src={randomReplicas} alt="Observed daily degrees set the probabilities for drawing random edges" caption="Each replica draws a graph for every day using that day’s observed degrees." />
 
 To now, classify the social ties, we use the two features. We use the regularity, which is defined as the days the two individuals meet divided by all the days considered. And we use the topological overlap, which is defined as the ratio of neighbors shared by two nodes. Because the random graphs assigns edges randomly, we expect real friends to have more regularity and topological overlap.
 
@@ -89,3 +93,19 @@ Now, when we look to where people are together, we compare the percentage of tim
 Finally, we study how friends fit in the daily routines of people. For example, 7.6% of the pairs had the pattern of meeting at work, spending most of the day together. 7.1% stayed with friends at home in days where they just stayed at home, usually roomates or family. There are routines where people go to work, but have no friends there, only at home. And people who has friends in places outside of home and work.
 
 <Figure src={sharedMotifNode} alt="Two example daily routines that overlap at the same work cell" caption="Two people with different daily routines share a half-hour stay in the same work cell." />
+
+---
+
+Now, a quick overview of how the RECAST algorithm is implemented in an efficient manner in fastkit-mobility.
+
+First, `fastmob` splits the stays into day and location buckets, so it can later find who was with whom. It iterates through the stays, and based on the day and location, it appends, the stay interval, into a vector of the (day, location) bucket (hashmap). Each one of these intervals contain the user id and the start and end time it stayed in the location in that day. It only persists intervals greater than the minimum interval (e.g. 30min).
+
+Then, in parallel, `fastmob` sorts each bucket by the start-time order. Then, again in parallel, it record the set of edges (encounters) of that bucket. To make it efficient, it uses a min-heap, where it stores the active users, ordered by earliest end time. When it processes a stay interval, it first checks if there is active users on the min-heap with enough overlap. If the end time of that active user is before the start time of the current stay plus the minimum interval, then it is removed from the heap. The stays that overlap are appended to the set, and the user goes to the min-heap after being processed. With this, each bucket is transformed into contact sets, which need to be converted into the daily graph.
+
+For that, `fastmob` process each day in parallel, merging the contact/edge sets, with a hashset, so there is no duplicates. Now, we need to transform these edge sets into a useful daily graph representation to compute the persistence and, most importantly, the topological overlap. While the persistence can use a simple mapping &#123;(u32, u32) -> number of encounters&#125;, which can be implemented with a hashmap, the topological overlap require the union and intersection between the edge groups of each pair. In this case, iterating through all the edges for all the pairwise comparisons would not be very efficient. To that end, we are going to use Roaring Bitmaps (CITE). The roaring bitmap (see also this medium blog post for an overview) allows me to store all the neighbors of a node in a specialized way for both intersection and union operations, while using low-memory. It does that by partitioning the 32-bit user ID space into chunks of 65,536 (requires 2 chunks for yjmob) and picks a compact representation for each populated chunk. For example, sparse chunks can store sorted integer arrays of 16-bits (enough to index the 65,536 positions), while dense chunks can use packed bits (65,536 of 0s and 1s = 8Kib).
+
+On each day, `fastmob` , in parallel, builds the roaring bitmap representation of each node's neighbors by iterating through the daily edge set. With these daily graphs, we aggregate into the aggregate graph, with another roaring bitmap (I will call it `seen`), the encounters of each user, and use a hash map to count the number of repeat encounters. On each day, we take the daily roaring bitmap and see the intersection with the `seen` roaring bitmap, and increase the number of repeat encounters for each one of the intersected ones. Then, we integrate the daily roaring bitmap with the `seen` one and iterate through all the days. With this, we have the persistence of all the nodes ready. On the end, we compute the Jaccard similarity of each pair `seen` roaring bitmaps, and we have the topological overlap.
+
+Finally, to generate the random networks, we use the stored daily degrees of each user. The probability of drawing an edge is defined as `p(u,v)=min(1, d_u * d_v / (∑_{w} d_{w}))`. The user are stored by degree-order, so based on the probability draw, it don't needs to go through all the edges.  These graphs are created directly with roaring bitmaps, so their persistence and topological overlap can be computed faster.
+
+<Figure src={roaringPersistence} alt="Daily target bitmaps update the seen set and repeat counts over three days" caption="Each daily bitmap updates one source row. The reducer stages up to four days at a time." />
