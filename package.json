@@ -10,7 +10,8 @@
     "preview:network": "astro preview --host",
     "astro": "astro",
     "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "devto": "node scripts/devto.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.4",

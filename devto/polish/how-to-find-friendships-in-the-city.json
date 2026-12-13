@@ -1,0 +1,74 @@
+[
+  {
+    "find": "where the the set of nodes",
+    "replace": "where the set of nodes"
+  },
+  {
+    "find": "we are going to using this version",
+    "replace": "we are going to use this version"
+  },
+  {
+    "find": "To now, classify the social ties",
+    "replace": "Now, to classify the social ties"
+  },
+  {
+    "find": "Because the random graphs assigns edges",
+    "replace": "Because the random graphs assign edges"
+  },
+  {
+    "find": "how their friendship fit their daily routines.",
+    "replace": "how their friendship fits their daily routines."
+  },
+  {
+    "find": "(5,8%)",
+    "replace": "(5.9%)"
+  },
+  {
+    "find": "the data is spare,",
+    "replace": "the data is sparse,"
+  },
+  {
+    "find": "notice that in they tend to spend",
+    "replace": "notice that they tend to spend"
+  },
+  {
+    "find": "usually roomates or family",
+    "replace": "usually roommates or family"
+  },
+  {
+    "find": "And people who has friends",
+    "replace": "And people who have friends"
+  },
+  {
+    "find": "It only persists intervals greater than the minimum interval (e.g. 30min).",
+    "replace": "It only persists intervals at least as long as the minimum interval (e.g. 30min)."
+  },
+  {
+    "find": "it record the set of edges",
+    "replace": "it records the set of edges"
+  },
+  {
+    "find": "`fastmob` process each day in parallel",
+    "replace": "`fastmob` processes each day in parallel"
+  },
+  {
+    "find": "so there is no duplicates",
+    "replace": "so there are no duplicates"
+  },
+  {
+    "find": "the topological overlap require the union",
+    "replace": "the topological overlap requires the union"
+  },
+  {
+    "find": "The user are stored by degree-order",
+    "replace": "The users are stored by degree order"
+  },
+  {
+    "find": "it don't needs to go through all the edges.  These",
+    "replace": "it doesn't need to go through all the edges. These"
+  },
+  {
+    "find": "On the end, we compute the Jaccard similarity of each pair aggregate graph.",
+    "replace": "At the end, we compute the Jaccard similarity of each pair in the aggregate graph."
+  }
+]

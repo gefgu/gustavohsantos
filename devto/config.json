@@ -1,0 +1,13 @@
+{
+  "siteUrl": "https://gustavohsantos.com",
+  "posts": {
+    "how-to-find-friendships-in-the-city": {
+      "tags": ["datascience", "python", "rust", "algorithms"],
+      "polish": "devto/polish/how-to-find-friendships-in-the-city.json"
+    },
+    "why-fastkit-mobility-is-so-much-faster": {
+      "tags": ["python", "rust", "performance", "opensource"],
+      "polish": "devto/polish/why-fastkit-mobility-is-so-much-faster.json"
+    }
+  }
+}

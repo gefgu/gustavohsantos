@@ -1,0 +1,102 @@
+[
+  {
+    "find": "it doesn't runs anymore",
+    "replace": "it doesn't run anymore"
+  },
+  {
+    "find": "Looking to the error message:",
+    "replace": "Looking at the error message:"
+  },
+  {
+    "find": "the import error don't allow you",
+    "replace": "the import error doesn't allow you"
+  },
+  {
+    "find": "Shapely, on 2025, updated",
+    "replace": "Shapely, in 2025, updated"
+  },
+  {
+    "find": "installing a older python version",
+    "replace": "installing an older Python version"
+  },
+  {
+    "find": "when I started a internship as a undergrad",
+    "replace": "when I started an internship as an undergrad"
+  },
+  {
+    "find": "in the end of march of 2026",
+    "replace": "at the end of March 2026"
+  },
+  {
+    "find": "I spends many hours",
+    "replace": "I spent many hours"
+  },
+  {
+    "find": "thousands) of times faster then them",
+    "replace": "thousands) of times faster than them"
+  },
+  {
+    "find": "several performance, problems",
+    "replace": "several performance problems"
+  },
+  {
+    "find": "jump lenghts",
+    "replace": "jump lengths"
+  },
+  {
+    "find": "with a integer index",
+    "replace": "with an integer index"
+  },
+  {
+    "find": "with a Arrow and also",
+    "replace": "with an Arrow and also"
+  },
+  {
+    "find": "but this for the codebase maintainability this is a small cost",
+    "replace": "but for codebase maintainability this is a small cost"
+  },
+  {
+    "find": "which is compatibility layer",
+    "replace": "which is a compatibility layer"
+  },
+  {
+    "find": "This is piece of code",
+    "replace": "This piece of code"
+  },
+  {
+    "find": "This next piece of code show one",
+    "replace": "This next piece of code shows one"
+  },
+  {
+    "find": "Now, the case that the is shuffled.",
+    "replace": "Now, the case where the data is shuffled."
+  },
+  {
+    "find": "what we are going to is dense factorize",
+    "replace": "what we are going to do is dense-factorize"
+  },
+  {
+    "find": "speeding things computations on downstream tasks",
+    "replace": "speeding up computations on downstream tasks"
+  },
+  {
+    "find": "capabiltities",
+    "replace": "capabilities"
+  },
+  {
+    "find": "parellizes",
+    "replace": "parallelizes"
+  },
+  {
+    "find": "special registors",
+    "replace": "special registers"
+  },
+  {
+    "find": "which can theoratically speeds things up to 8x times",
+    "replace": "which can theoretically speed things up to 8x"
+  },
+  {
+    "find": "Otherwise, it fallback to",
+    "replace": "Otherwise, it falls back to"
+  }
+]
