@@ -9,8 +9,6 @@ import Figure from "@components/Figure.astro";
 import map from "./map.png";
 import stayRule from "./stay_rule.png";
 import aggregate from "./aggregate.png";
-import randomReplicas from "./random-replicas.png";
-import roaringPersistence from "./roaring-persistence.png";
 import nulls from "./nulls.png";
 import friends from "./friends.png";
 import meetingDistributions from "./meeting-distributions.png";
@@ -29,25 +27,21 @@ For this analysis, I'm going to use the YJMOB100k dataset ([Yabe et al. (2024)](
 
 <Figure src={map} alt="Map of the reconstructed grid around Nagoya" caption="Color: different people seen in each cell, from 10 (light) to over 10,000 (dark), log scale." />
 
-
 While the original dataset used an undisclosed region, researchers eventually found out ([Abhishek Kumar et al. (2026)](https://dx.doi.org/10.1145/3779208.38059)) that the city was Nagoya, Japan, and then we can match the data to the actual city.
 
 To estimate the social network, we are going to use the RECAST (Random rElationship ClASsifier sTrategy), proposed by Melo et al (2015), which separates random encounters from social ties, using two social features: frequent interactions and shared acquaintances.
 
 Before using the RECAST algorithm, we need to identify from the sparse ping data of YJMOB100K the points, the stay points, and then use it to identify the co-presence of people. The figure below describes it:
 
-<Figure src={stayRule} alt="A filled half-hour links two pings, and one shared bin qualifies as an encounter" caption="An overlap of exactly 30 minutes qualifies." />
+<Figure src={stayRule} alt="Two timelines showing how pings form stays and where the stays overlap" caption="Caption: Each column is one half hour, each letter a 500m cell. As you can see, points that appear only as 30min are identified as possible transition cells, and gaps up to 1h are filled if the user stayed in the same location. A meeting occurs when both users are staying at the same location at the same time for at least a shared half hour." />
 
 With this pre-processing ready, we can proceed to the RECAST algorithm. The RECAST algorithm first builds a daily graph, where the the set of nodes are the individuals and the edges represent the pairwise contacts made during that day. In our case, a contact is made if two users are at the same cell at the same 30-min bin on that day.
 
-
 Then it joins all the daily graphs on a single graph, and we count how many times the same edge between a pair of nodes appeared for the regularity computation. In the figure below, we repeat the edges so the count is more clear:
 
-<Figure src={aggregate} alt="Two daily graphs give A and B two contact days and two shared neighbors" caption="An edge is counted once per day. A and B share two of the four users in their combined neighbor sets." />
+<Figure src={aggregate} alt="Three daily contact graphs combined into one graph" caption="Caption: The day graph is built using the meetings defined on the last part, and then joined in the final daily graph. For reference, the regularity in the A-B pair is 3 / 3, because A and B meet on all days, and the topological overlap is 2 / 4, because A and B share the C and D connections." />
 
 To distinguish actual social ties from random encounters, the algorithm now produces random graphs which are going to act as comparison. It can generate the final aggregated graph, preserving the node, edge and degree distribution, but assigning the edges randomly between nodes, or generate the daily graphs preserving the topology and then doing the temporal aggregation - we are going to using this version where the graphs are generated daily and then aggregated.
-
-<Figure src={randomReplicas} alt="Observed daily degrees set the probabilities for drawing random edges" caption="Each replica draws a graph for every day using that day’s observed degrees." />
 
 To now, classify the social ties, we use the two features. We use the regularity, which is defined as the days the two individuals meet divided by all the days considered. And we use the topological overlap, which is defined as the ratio of neighbors shared by two nodes. Because the random graphs assigns edges randomly, we expect real friends to have more regularity and topological overlap.
 
@@ -107,5 +101,3 @@ For that, `fastmob` process each day in parallel, merging the contact/edge sets,
 On each day, `fastmob` , in parallel, builds the roaring bitmap representation of each node's neighbors by iterating through the daily edge set. With these daily graphs, we aggregate into the aggregate graph, with another roaring bitmap (I will call it `seen`), the encounters of each user, and use a hash map to count the number of repeat encounters. On each day, we take the daily roaring bitmap and see the intersection with the `seen` roaring bitmap, and increase the number of repeat encounters for each one of the intersected ones. Then, we integrate the daily roaring bitmap with the `seen` one and iterate through all the days. With this, we have the persistence of all the nodes ready. On the end, we compute the Jaccard similarity of each pair `seen` roaring bitmaps, and we have the topological overlap.
 
 Finally, to generate the random networks, we use the stored daily degrees of each user. The probability of drawing an edge is defined as `p(u,v)=min(1, d_u * d_v / (∑_{w} d_{w}))`. The user are stored by degree-order, so based on the probability draw, it don't needs to go through all the edges.  These graphs are created directly with roaring bitmaps, so their persistence and topological overlap can be computed faster.
-
-<Figure src={roaringPersistence} alt="Daily target bitmaps update the seen set and repeat counts over three days" caption="Each daily bitmap updates one source row. The reducer stages up to four days at a time." />
