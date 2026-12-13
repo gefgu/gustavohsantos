@@ -13,7 +13,7 @@ W = 640
 
 class Svg:
     def __init__(self, h, title, desc):
-        self.h, self.title, self.desc, self.parts = h, title, desc, []
+        self.h, self.title, self.desc, self.parts, self.shift = h, title, desc, [], 0
 
     def add(self, s):
         self.parts.append(s)
@@ -54,7 +54,7 @@ class Svg:
         svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {self.h}" width="{W}" height="{self.h}" '
                f'font-family="Lato, \'DejaVu Sans\', sans-serif" role="img">\n<title>{self.title}</title>\n'
                f'<desc>{self.desc}</desc>\n<defs>{markers}</defs>\n'
-               f'<rect width="{W}" height="{self.h}" fill="#fff"/>\n' + "\n".join(self.parts) + "\n</svg>\n")
+               f'<rect width="{W}" height="{self.h}" fill="#fff"/>\n' + f'<g transform="translate(0,{-self.shift})">' + "\n".join(self.parts) + "\n</g></svg>\n")
         (OUT / name).write_text(svg)
 
 
@@ -145,16 +145,6 @@ def roaring_persistence():
     s = Svg(560, "Roaring persistence for one source user",
             "Daily target bitmaps for source 7 are intersected with seen to add repeat counts and unioned into "
             "seen to add first-time targets. After three days the counts are 42:3, 81:2, 99:1.")
-    s.text(10, 26, "Observed days stay as edge sets", 21, 700)
-    for i in range(8):
-        x = 10 + i * 60
-        inb = i < 4
-        s.rect(x, 40, 52, 34, BLUE_L if inb else PANEL, BLUE if inb else GRAY_L, 2, 7)
-        s.text(x + 26, 64, str(i + 1), 20, 700, INK if inb else GRAY, "middle")
-    s.text(500, 65, "…", 24, 700, GRAY)
-    s.line(10, 84, 242, 84, BLUE, 3)
-    s.text(10, 110, "temporary bitmaps: up to 4 days at a time", 19, 700, BLUE)
-
     s.text(10, 160, "One source row, user 7", 21, 700)
     cols = [(100, "Day 1", ["42", "81"], [], ["42", "81"], [("42", 1, "new"), ("81", 1, "new")]),
             (282, "Day 2", ["42", "99"], ["42"], ["99"], [("42", 2, "rep"), ("81", 1, ""), ("99", 1, "new")]),
@@ -189,9 +179,8 @@ def roaring_persistence():
             s.chip(cx, 432 + k * 38, f"{t} ×{n}", 112, 32, fl, st, INK, 20, 700)
     for x in (100 + cw - 28, 282 + cw - 28):
         s.arrow(x + 4, 432, x + 52, 432, BLUE, 3)
-    s.text(10, 574, "Persistence = count ÷ total days: 3/3, 2/3, 1/3", 20, 400, GRAY)
-    s.text(10, 602, "No counter entry means seen once (×1).", 20, 400, GRAY)
-    s.h = 616
+    s.h = 412
+    s.shift = 140
     s.save("roaring-persistence.svg")
 
 

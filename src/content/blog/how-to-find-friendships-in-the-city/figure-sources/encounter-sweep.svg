@@ -3,7 +3,7 @@
 <desc>Three stays sorted by start. Each new stay sets a cutoff 30 minutes after its start; the min-heap pops stays that end before the cutoff and pairs the new user with the rest. Pairs from all cells merge into one deduplicated daily edge set.</desc>
 <defs><marker id="ah-5f6673" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5f6673"/></marker><marker id="ah-d96f00" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d96f00"/></marker><marker id="ah-1a5ab0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1a5ab0"/></marker><marker id="ah-00667f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00667f"/></marker></defs>
 <rect width="640" height="680" fill="#fff"/>
-<text x="10" y="28" font-size="22" font-weight="700" fill="#111111" text-anchor="start" >Cell X, one day</text>
+<g transform="translate(0,0)"><text x="10" y="28" font-size="22" font-weight="700" fill="#111111" text-anchor="start" >Cell X, one day</text>
 <text x="630" y="28" font-size="20" font-weight="400" fill="#5f6673" text-anchor="end" >minimum overlap: 30 min</text>
 <text x="80" y="58" font-size="19" font-weight="400" fill="#5f6673" text-anchor="middle" >09:00</text>
 <line x1="80" y1="64" x2="80" y2="276" stroke="#d3d8df" stroke-width="1.5" />
@@ -96,4 +96,4 @@
 <rect x="502" y="580" width="72" height="32" rx="8" fill="#fff" stroke="#1a5ab0" stroke-width="2.5"/>
 <text x="538" y="603" font-size="20" font-weight="700" fill="#111111" text-anchor="middle" >D–E</text>
 <text x="10" y="664" font-size="20" font-weight="400" fill="#5f6673" text-anchor="start" >B–C appears in both cells, stored once.</text>
-</svg>
+</g></svg>

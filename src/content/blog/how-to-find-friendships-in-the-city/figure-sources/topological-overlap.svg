@@ -3,7 +3,7 @@
 <desc>In a six-node aggregate network, A has neighbors B, C, D and B has neighbors A, C, D. They share C and D; the union is A, B, C, D, so overlap is 2/4. A CSR inset shows sorted neighbor lists in one flat array with offsets.</desc>
 <defs><marker id="ah-5f6673" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5f6673"/></marker><marker id="ah-d96f00" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d96f00"/></marker><marker id="ah-1a5ab0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1a5ab0"/></marker><marker id="ah-00667f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00667f"/></marker></defs>
 <rect width="640" height="556" fill="#fff"/>
-<text x="10" y="28" font-size="21" font-weight="700" fill="#111111" text-anchor="start" >Aggregate network</text>
+<g transform="translate(0,0)"><text x="10" y="28" font-size="21" font-weight="700" fill="#111111" text-anchor="start" >Aggregate network</text>
 <line x1="90" y1="90" x2="230" y2="90" stroke="#5f6673" stroke-width="5" />
 <line x1="90" y1="90" x2="34" y2="180" stroke="#1a5ab0" stroke-width="4.5" />
 <line x1="90" y1="90" x2="286" y2="180" stroke="#1a5ab0" stroke-width="4.5" />
@@ -114,4 +114,4 @@
 <text x="515" y="496" font-size="20" font-weight="700" fill="#111111" text-anchor="middle" >E</text>
 <text x="581" y="496" font-size="20" font-weight="700" fill="#111111" text-anchor="middle" >F</text>
 <text x="22" y="528" font-size="20" font-weight="400" fill="#5f6673" text-anchor="start" >A and B intersect two sorted slices: 2 common.</text>
-</svg>
+</g></svg>
