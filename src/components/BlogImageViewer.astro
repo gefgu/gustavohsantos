@@ -72,8 +72,7 @@
 
   .image-viewer[open] {
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-    gap: 0.5rem;
+    grid-template-rows: minmax(0, 1fr);
   }
 
   .image-viewer::backdrop {
@@ -81,18 +80,22 @@
   }
 
   form {
-    justify-self: end;
+    position: absolute;
+    inset-block-start: 1.25rem;
+    inset-inline-end: 1.5rem;
+    z-index: 1;
+    margin: 0;
   }
 
   form button {
     display: grid;
     place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
+    width: 3.25rem;
+    height: 3.25rem;
     border: 1px solid rgb(255 255 255 / 40%);
     border-radius: 50%;
     background: rgb(0 0 0 / 65%);
-    font-size: 1.65rem;
+    font-size: 2.25rem;
     line-height: 1;
     cursor: pointer;
   }
