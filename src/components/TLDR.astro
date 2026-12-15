@@ -1,0 +1,34 @@
+---
+// A highlighted summary box. Put the summary in the default slot.
+---
+
+<aside class="tldr">
+  <span class="label">TL;DR</span>
+  <div><slot /></div>
+</aside>
+
+<style>
+  .tldr {
+    margin-block: 1.75rem;
+    padding: 1.1rem 1.3rem;
+    border-radius: 10px;
+    border: 1px solid color-mix(in srgb, #f5c400 45%, var(--rule));
+    border-left: 6px solid #f5c400;
+    background: linear-gradient(120deg, color-mix(in srgb, #ffd84d 26%, var(--bg)), color-mix(in srgb, #ffd84d 7%, var(--bg)));
+  }
+  .label {
+    display: inline-block;
+    margin-bottom: 0.35rem;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background: #1c1c1a;
+    color: #ffd84d;
+  }
+  .tldr :global(p) {
+    margin: 0;
+  }
+</style>

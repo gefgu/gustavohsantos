@@ -222,3 +222,44 @@ html #back-to-top {
 html.scrolled #back-to-top {
   @apply opacity-100 pointer-events-auto;
 }
+/* Copy button on code blocks (added by the script in the blog post page). */
+.code-wrap {
+  position: relative;
+}
+.code-wrap .copy-btn {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  z-index: 1;
+  padding: 0.15rem 0.55rem;
+  font: 600 0.7rem ui-sans-serif, system-ui, sans-serif;
+  color: var(--mut);
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.code-wrap:hover .copy-btn,
+.code-wrap .copy-btn:focus-visible,
+.code-wrap .copy-btn.done {
+  opacity: 1;
+}
+@media (hover: none) {
+  .code-wrap .copy-btn {
+    opacity: 1;
+  }
+}
+.code-wrap .copy-btn:hover {
+  color: var(--fg);
+}
+
+/* No literal backticks around inline code (the typography plugin adds them). */
+article :not(pre) > code::before,
+article :not(pre) > code::after {
+  content: none;
+}
+.code-wrap pre {
+  padding-right: 4.2rem;
+}

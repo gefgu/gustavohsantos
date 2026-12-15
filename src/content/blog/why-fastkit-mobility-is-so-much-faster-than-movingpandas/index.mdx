@@ -1,0 +1,470 @@
+---
+title: "Why is Fastkit-Mobility so much faster than movingpandas?"
+description: "Where movingpandas spends its time when it segments GPS trajectories, and how Fastkit-Mobility does the same work hundreds to thousands of times faster."
+date: 2026-12-15
+image: "/why-fastkit-mobility-vs-movingpandas-card.png"
+githubRepository: "gefgu/fastmob-vs-movingpandas"
+---
+
+import Figure from "@components/Figure.astro";
+import Pair from "@components/Pair.astro";
+import SideBySide from "@components/SideBySide.astro";
+import TLDR from "@components/TLDR.astro";
+import signature from "./signature.png";
+import hero from "./hero.png";
+import trajectory_day from "./trajectory_day.png";
+import angle_rule from "./angle_rule.png";
+import scaling_small_multiples from "./scaling_small_multiples.png";
+import all_methods_s100k from "./all_methods_s100k.png";
+import movingpandas_breakdown from "./movingpandas_breakdown.png";
+import movingpandas_pipeline from "./movingpandas_pipeline.png";
+import segment_life from "./segment_life.png";
+import data_layout from "./data_layout.png";
+import fastmob_pipeline from "./fastmob_pipeline.png";
+import code_gutter from "./code_gutter.png";
+
+<Pair a={signature} altA="In 0.56 seconds fastmob segments all 24.2 million GeoLife points; one movingpandas process gets through 963 of them. In the time fastmob needs for angle-change segmentation of the whole GeoLife file (0.56 s, median of several calls, 24.2 million points), one movingpandas process gets through about 963 points, at its measured rate on the 100,000-point benchmark (99,407 points in 57.9 s). The rate gets worse on bigger inputs, so this is generous to movingpandas. Map: density of the GPS points over Beijing." b={hero} altB="fastmob segments 100,000 GPS points 12,485 times faster than one movingpandas process. Angle-change segmentation (min_angle = 45\u00b0, min_speed = 0) of 99,407 GPS points from 182 people. movingpandas, one process: 57.9 s (one run). fastmob: 4.6 ms (median of several calls). Both find the same segments (identical partition of the points movingpandas keeps)." />
+
+<TLDR>
+
+movingpandas spends most of the time creating, sorting and moving objects in memory instead of doing the actual computation. Because it does that several times unnecessarily, Fastkit-mobility, which focus only on the essential, can compute the same functions hundreds up to tens of thousands of times faster. 
+
+</TLDR>
+
+Here we go [again](https://gustavohsantos.com/blog/why-fastkit-mobility-is-so-much-faster/)... On this post I'm going to explain what makes Fastkit-Mobility (the Python package is called `fastmob`) so much faster than movingpandas, focusing in some trajectory pre-processing functions. 
+
+As you may know, mobility libraries are important. It allows you to compute useful metrics and clean your data, so your analysis make sense. Today, we are going to review movingpandas, which I believe is the most popular (~1400 ⭐ Github stars - consider giving just one for [fastkit-mobility](https://github.com/gefgu/fastmob)) mobility library today, and that is still actively maintained (going strong 💪 for 8 years). Appearing around 2018-2019, led by Anita Graser, movingpandas created wrappers for GeoDataFrame with movement-aware methods for movement analysis. It includes splitters/segmentation methods (e.g. time, speed, stops, angle change), cleaners for outliers (e.g. speed), stop-detection, and many other functionalities (e.g simplification of trajectories, clustering, and others). 
+
+Today, I'm focusing on the segmentation methods to illustrate how Fastkit-Mobility, which implements most methods of movingpandas, can return the same computation hundreds (or even thousands) times faster. A segmentation method splits a trajectory into distinct segments based on some criteria. For example, the picture below shows a a real GeoLife drive in Beijing, segmented by angle:
+
+<Figure src={trajectory_day} alt="The same GPS drive on a street map: raw points, then segmented by movingpandas and by fastmob, with identical colours. 160 consecutive GPS points (about 4 km) from the busiest day of the first GeoLife user. Left: the raw points. Middle and right: the same points segmented by angle change with min_angle = 45\u00b0 by movingpandas and by fastmob. Each colour is one segment and the rings mark where a new one starts. Map \u00a9 OpenStreetMap contributors." caption="160 consecutive GPS points (about 4 km) from one day. Same colour, same segment." captionSide="right" />
+
+<SideBySide>
+
+The angle segmentation works by comparing, for every point, its heading with the heading the current segment started with; If it is greater than 45 degress (and was moving fast enough), it starts a new segment.
+
+<div slot="figure">
+<Figure src={angle_rule} alt="How angle-change segmentation decides where a new segment starts. Angle-change segmentation. Each point's heading is compared with the reference heading, the one where the current segment began. A turn of min_angle or more, at min_speed or more, starts a new segment and resets the reference." />
+</div>
+
+</SideBySide>
+
+Now, to ground our review in a reproducible environment, I'm going to use the Geolife dataset. It provides ~25M GPS points from 182 users, collected by Microsoft Research Asia in Beijing between 2007 and 2012. This gps data was sampled every few seconds, making it a good candidate to illustrate segmentation methods. Also, the big amount of data allows me to show how both libraries scale. All of the code used in this benchmark is available on a [github repository ](https://github.com/gefgu/fastmob-vs-movingpandas)(AI-made and human reviewed). The code snippets below are simplified, but there is a simple and reproducible Google Colab for you to check out (with %timeit cells showing similar numbers).
+
+First, load the Geolife dataset and select the first user for comparison:
+
+```python
+df = pd.read_parquet("geolife.parquet") # columns: user, time, latitude, longitude, sorted by (user, time)
+first_user = df[df["user"] == df["user"].iloc[0]]
+
+day = first_user[first_user["time"].dt.date == pd.Timestamp("2009-04-03").date()]
+
+```
+
+And compute the segmentation using the angle gap with movingpandas:
+
+```python
+import geopandas as gpd
+import movingpandas as mpd
+
+gdf = gpd.GeoDataFrame(
+
+day, geometry = gpd.points_from_xy(day["longitude"], day["latitude"]), crs="EPSG:4326").set_index("time")
+
+collection = mpd.TrajectoryCollection(gdf, traj_id_col="user")
+
+segments = mpd.AngleChangeSplitter(collection).split(min_angle=45, min_speed=0)
+```
+
+You can also compute it with several processes (My notebook has 12 threads, so I use 12-processes):
+
+```python
+segments = mpd.AngleChangeSplitter(collection).split(n_processes=12, min_angle=45, min_speed=0)
+```
+
+Now, compute it using Fastkit-mobility, which it is always parallel:
+
+```python
+from fastmob.preprocessing import segment
+
+out = segment(day, method="angle_change", min_angle=45)
+```
+
+If you take a look at the result, you will see that the result is same: the map above shows a 160-point stretch of this day, with the GPS points on the left, movingpandas in the middle and fastmob on the right.
+
+<SideBySide>
+
+If you timed both runs, maybe using `time.perf_counter_ns()`, you may have found that movingpandas took about 6.2 s (6.5 s with 12 processes, because this is a single trajectory and there is nothing to spread), while fastmob took only about 2.7 ms: roughly 2,300 times faster on a single day of a single user. If you benchmark, using different sizes of the dataset, by taking samples of about 10k, 100k and 1M points in total (the first points of each of the 182 users), you will notice that the difference only grows bigger and bigger:
+
+<div slot="figure">
+<Figure src={scaling_small_multiples} alt="Time to segment at 10k, 100k and 1M points, movingpandas against fastmob, in three panels: angle change, temporal and observation gap. Left: angle change on samples of about 10k, 100k and 1M points in total, taking the first points of each of the 182 users. Middle: temporal segmentation (a split every day) on the same samples. Right: observation gap on the same samples. Log scale; one run of movingpandas per point, median of several calls for fastmob; the badges are the speedup of fastmob over one movingpandas process." />
+</div>
+
+</SideBySide>
+
+So, as you can see Fastkit-mobility is hundreds (up to thousands) of times faster than movingpandas, and this applies to all the segmentation method criteria:
+
+<Figure src={all_methods_s100k} alt="Time of every segmentation method for movingpandas and fastmob on about 100,000 points. All six segmentation methods on about 100,000 GPS points from 182 users, log scale. The light yellow bar is Fastkit-Mobility on the whole file (24.2M points), with the data already loaded; value change there uses an integer grid-cell id instead of a string, to save memory. The badge is the speedup of Fastkit-Mobility over one movingpandas process on the 100k sample. \u2020 and \u2021 mark the speed and stop rows, which are explained in the notes under the table." caption="Light yellow: Fastkit-Mobility on the whole file (24.2M points). Badges: speedup over one movingpandas process on the 100k sample." captionSide="right" />
+
+With this established, let's go to understand what makes movingpandas so slow (and how its multiprocessing changes things) and how fastkit-mobility can give you the same result so much faster.
+
+Disclaimer: This ran on my computer while I was writing this blog post, so there is some load that might bias the result into a more real-world scenario...
+
+---
+
+I will focus on the angle change criteria for segmentation but the other criteria are similar, so this should give you a pretty good overview:
+
+Starting with movingpandas, we have the [TrajectorySplitter](https://github.com/movingpandas/movingpandas/blob/main/movingpandas/trajectory_splitter.py) class, which is the base class responsible for the segmentation methods.
+
+I will focus on the single-threaded version, and then I will discuss the problems with the multi-threaded one. The base class has this function for the split/segmentation of trajectories:
+
+```python
+def _split_traj_collection(self, trajs, **kwargs):
+	trips = []
+
+	for traj in trajs:
+		for x in self._split_traj(traj, **kwargs):
+			if x.get_length() > self.traj.min_length:
+				trips.append(x)
+	result = copy(self.traj)
+	result.trajectories = trips
+	return result
+```
+
+It is going to iterate through each trajectory, and apply the split function based on the chosen criteria, then copy the input trajectory into an output variable and assign the resulted segmented trips to this output variable. Now, for the 100k-point case (all 182 users) that took 53.5 s in the run. We can try to break down how much each part of the function takes in the following way (I usually write this timers by hand around the real movingpandas 0.23.0 code, but for this post, claude did something similar, so you can see exactly what is measured - this is not the actual code, but can give you an idea of how this kind of thing is done):
+
+```python
+def _split_traj_collection(self, trajs, **kwargs):
+	trips = []
+
+	start_trajectories = t()
+	for traj in trajs:
+		start_split = t()
+		splits = self._split_traj(traj, **kwargs)
+		end_split = t()
+		print()
+		for x in splits:
+			if x.get_length() > self.traj.min_length:
+				trips.append(x)
+		end_append = t()
+		print()
+	result = copy(self.traj)
+	end_copy = t()
+	print()
+	result.trajectories = trips
+	end_function = t()
+	print()
+	print(overall_time)
+	return result
+```
+
+And we are going to see that the angle split takes about 93% (49.8 s), the length filter that decides which segments to keep (the `get_length()` call, `filter_s` in the code above) takes 7% (3.8 s), and the final copy takes essentially nothing (0.0%).
+
+Now, obviously the split takes the most time and we are going to investigate the angle split now. The implementation is as [follows](https://github.com/movingpandas/movingpandas/blob/main/movingpandas/trajectory_splitter.py#L299). Because it is somewhat big, I will guide you through each step of it. First, it copies the trajectory and checks if the direction and speed columns exist, if not it creates them:
+
+```python
+def _split_traj(self, traj, min_angle=45, min_speed=0, min_length=0):
+	result = []
+	traj = traj.copy()
+
+	direction_col_name = traj.get_direction_col()
+	if direction_col_name not in traj.df.columns:
+		traj.add_direction(overwrite=True)
+
+	speed_col_name = traj.get_speed_col()
+	if speed_col_name not in traj.df.columns:
+		traj.add_speed(overwrite=True)
+```
+
+First the copy, something we really try to avoid in Fastkit-Mobility, happens for each trajectory in the collection of trajectories - this is responsible for just 0.3% (0.2 s) of the run: pretty low, there are only 182 trajectories object, and only the object is being copied not the underlying data. Now, the creation of the direction and speed columns take around 3.3% (1.8 s) and 13.9% (7.4 s) of the run. But that is mostly not maths: the geodesic distance, the bearing formula and the angle test add up to 4.5 s, about 8% of the run.
+
+If you now take a look at the computation of the speed column, which is easier to explain first and basically computes the distance between the two points and divides the time between them, you see that several things are [happening](https://github.com/movingpandas/movingpandas/blob/main/movingpandas/trajectory.py#L1520).
+
+```python
+def _get_df_with_speed(self, conversion, name=SPEED_COL_NAME):
+	temp_df = self._get_df_with_timedelta(name="delta_t")
+	temp_df = temp_df.assign(prev_pt=temp_df.geometry.shift())
+	try:
+		temp_df[name] = temp_df.apply(
+			self._compute_speed, conversion=conversion, axis=1
+		)
+	except ValueError as e:
+		raise e
+	# set the speed in the first row to the speed of the second row
+	t0 = self.df.index.min().to_datetime64()
+	temp_df.at[t0, name] = temp_df.iloc[1][name]
+	temp_df = temp_df.drop(columns=["prev_pt", "delta_t"])
+	return temp_df
+```
+
+First, it computes the the timedelta (time between points) for the whole trajectory:
+
+```python
+def _get_df_with_timedelta(self, name=TIMEDELTA_COL_NAME):
+	temp_df = self.df.copy()
+	times = Series(index=temp_df.index, data=temp_df.index)
+	temp_df[name] = times.diff().values
+	return temp_df
+```
+
+Which again makes a full copy of the dataframe - remember the split function already made a copy at the start, and now is copying the dataframe again... - Then it computes the time differences and put it on the column.
+
+Then, creates a new column for the previous point in this second copy of the dataframe. And, applies, for each row, the compute speed function (which considers the current conversion), with an .apply (basically a plain python loop). Finally, the it cleans some things and removes the temporary columns. The speed function is as [follows](https://github.com/movingpandas/movingpandas/blob/main/movingpandas/trajectory.py#L1146) (simplified because it has some jumps around the codebase):
+
+```python
+def get_speed2(pt0, pt1, delta_t, is_latlon, conversion):
+    d = measure_distance(pt0, pt1, is_latlon)
+    d = d * conversion.crs / conversion.distance
+    v = d / delta_t.total_seconds() * conversion.time
+    return v
+    
+def measure_distance_geodesic()
+    _is_point(point1)
+    _is_point(point2)
+    lon1 = float(point1.x)
+    lon2 = float(point2.x)
+    lat1 = float(point1.y)
+    lat2 = float(point2.y)
+    dist = distance.distance(
+        (lat1, lon1), (lat2, lon2)
+    ).meters  # uses geodesic dist and defaults to WGS84
+    return dist
+```
+
+This speed computation function, does some considerations for the projection of the points, and it converts each shapely point into python floats before the geodesic distance (0.08 s in total). The distance itself comes from `geopy`, which runs a geodesic solver for each pair of points: 44 microseconds per pair (4.3 s of the run), while the heading formula below costs about 1 microsecond per pair. The rest of each row function (about 23 microseconds for speed and 12 for the heading) is plain Python: type checks, attribute access and conversions, once per point. On top of that, `apply(axis=1)` builds a pandas row object for every point, another 0.8 s over the two columns.
+
+Now, the [add\_direction](https://github.com/movingpandas/movingpandas/blob/main/movingpandas/trajectory.py#L1187) function does the following (simplified):
+
+```python
+def add_direction(self, overwrite=False, name=DIRECTION_COL_NAME):
+	self.direction_col_name = name
+	self._add_prev_pt()
+	self.df[name] = self.df.apply(self._compute_heading, axis=1)
+	# set the direction in the first row to the direction of the second row
+	t0 = self.df.index.min().to_datetime64()
+	self.df.at[t0, name] = self.df.iloc[1][name]
+	self.df.drop(columns=["prev_pt"], inplace=True)
+	return self
+```
+Which again add a column for the previous point (in the same way), and then compute the direction and do some cleaning. The direction function is like this:
+
+```python
+
+def _compute_heading(self, row):
+	pt0 = row["prev_pt"]
+	pt1 = row[self.get_geom_col()]
+	if not isinstance(pt0, Point):
+		return 0.0
+	if pt0 == pt1:
+		return 0.0
+	if self.is_latlon:
+		return calculate_initial_compass_bearing(pt0, pt1)
+	else:
+		return azimuth(pt0, pt1)
+
+def calculate_initial_compass_bearing(point1, point2)
+    _is_point(point1)
+    _is_point(point2)
+    lat1 = radians(point1.y)
+    lat2 = radians(point2.y)
+    delta_lon = radians(point2.x - point1.x)
+    x = sin(delta_lon) * cos(lat2)
+    y = cos(lat1) * sin(lat2) - (sin(lat1) * cos(lat2) * cos(delta_lon))
+    initial_bearing = atan2(x, y)
+    initial_bearing = degrees(initial_bearing)
+    compass_bearing = (initial_bearing + 360) % 360
+
+    return compass_bearing
+```
+
+Again, it works one row at a time. The formula itself, including reading the shapely coordinates, takes 0.1 s over the whole run: about 1 microsecond per point.
+
+Now, we can proceed to the rest of the \_split\_traj function:
+
+```python
+comp_dir = traj.df[direction_col_name].iloc[0]
+traj.df["dirChange"] = -1
+dir_group = 0
+
+for i, (direction, speed) in enumerate(
+	zip(traj.df[direction_col_name].tolist(), traj.df[speed_col_name].tolist())
+):
+	if speed >= min_speed:
+		if angular_difference(comp_dir, direction) >= min_angle:
+			comp_dir = direction
+			dir_group += 1
+
+	traj.df.iloc[i, traj.df.columns.get_loc("dirChange")] = dir_group
+```
+
+It goes through the newly created direction and speed columns, copy them into python lists, and see if the speed was greater than the minimum to be considered and if the angular difference was greater than a threshold. If greater, it marks on the dataframe, on a whole column dedicated just for that, which segment each point belongs to. This takes around 8% of the run (4.3 s). The copy into lists is not the problem (0.02 s): 97% of this loop (4.2 s) is the `traj.df.iloc[i, ...] = dir_group` assignment, which writes the result to the DataFrame one cell at a time, 99,407 times.
+
+Finally, it takes this segments and creates a collection of trajectories segmeted by angle to give back to the user:
+
+```python
+
+dfs = [group[1] for group in traj.df.groupby(traj.df["dirChange"])]
+for i, df in enumerate(dfs):
+	df = df.drop(columns=["dirChange"])
+	if len(df) > 1:
+		prev_index = dfs[i - 1].iloc[-1].name
+		prev_values = dfs[i - 1].iloc[-1].to_dict()
+		if i > 0:
+			df.loc[prev_index] = prev_values
+			df = df.sort_index(ascending=True)
+
+		result.append(
+			Trajectory(
+				df,
+				f"{traj.id}_{i}",
+				traj_id_col=traj.get_traj_id_col(),
+				x=traj.x,
+				y=traj.y,
+				crs=traj.crs,
+			)
+		)
+
+return TrajectoryCollection(result, min_length=min_length)
+
+```
+
+Just like [scikit-mobility](https://gustavohsantos.com/blog/why-fastkit-mobility-is-so-much-faster/) (see the [other post for the pandas code breakdown](https://gustavohsantos.com/blog/why-fastkit-mobility-is-so-much-faster/)) - it is going to use a groupby, that creates a new pandas dataframe object for each trajectory segment (2.8% of the run, 1.5 s, to build the 23,510 small DataFrames of this sample) - which is not very efficient. Then, for each of the 23,510 groups, it drops the `dirChange` column (`drop(columns=["dirChange"])`, 13% of the run, 7 s - it copies the group's DataFrame once). For each of the 13,218 groups with more than one point, it also copies the previous segment point to the start. That step is the single most expensive one: 31.5% of the run, 16.9 s. Roughly three quarters of it is inserting the row with `df.loc[prev_index] = prev_values` (about 23% of the run, because pandas has to reallocate and rebuild the index), and about a sixth is the `sort_index` that puts it back in time order (about 5%); Finally it appends this to a result set that creates a new Trajectory object. If you take a look at the \_\_init\_\_ of this [Trajectory object](https://github.com/movingpandas/movingpandas/blob/main/movingpandas/trajectory.py#L58):
+
+```python
+self.id = traj_id
+self.obj_id = obj_id
+self.parent = parent
+self.x = x
+self.y = y
+
+df = self._prepare_dataframe(df, t, x, y, crs)
+df = self._handle_timezone(df)
+df.sort_index(inplace=True)
+self.df = df[~df.index.duplicated(keep="first")].copy()
+self.crs = self.df.crs
+
+self._set_traj_id_column(traj_id_col)
+self._initialize_crs_attributes()
+```
+
+Which is going to both sort the dataframe again (it was just sorted) and then fully copy it again - the constructor takes 19.4% of the run (10.4 s, for 13,218 segments).
+
+And, that is it, you can see that most of the time movingpandas is just creating and copying objects in memory again and again and again. For every trajectory, and then for every segment of it, this is what happens:
+
+<Figure src={movingpandas_pipeline} alt="Flow of what movingpandas does to split one trajectory, showing every DataFrame copy. What movingpandas does for each trajectory and each segment. Each sheet is a DataFrame copy made by the step; the coral boxes, which rebuild segments, are 64% of the run. The percentages are shares of the whole 53.5 s run." caption="Each sheet is a copy of a DataFrame." captionSide="right" />
+
+<Figure src={segment_life} alt="Five frames showing a 7-point segment being sliced, copied, grown, sorted and rebuilt, against fastmob writing 7 numbers. One segment of 7 points through movingpandas' assembly code. Each coral frame is a new copy; the row counter adds up the rows written. Per-call times are the totals of the profile divided by the number of calls." caption="Each coral frame is a new copy of the segment." captionSide="right" />
+
+Out of the 53.5 s for 99,407 points, assembling the segments (drop, previous point, constructor) is 64%, the length filter is 7% and the row-by-row write is 8%. The speed and direction columns, are 17%, and the actual maths inside them (geodesic distance, bearing, the 45° test) only 8%.
+
+<Figure src={movingpandas_breakdown} alt="Stacked bar of where the 53.5 seconds of movingpandas go. Where the 53.5 s of movingpandas' angle-change split go, as shares of the whole run (99,407 points, 182 users, one process, movingpandas 0.23.0). Coral is rebuilding segments, grey is Python bookkeeping, yellow is the actual maths. Per-call costs are the total divided by the number of calls." caption="Shares of the 53.5 s angle-change run (99,407 points)." captionSide="right" />
+
+Before I show how fastkit-mobility does this thousands of times faster, let's take a look at how movingpandas adds multiprocessing to its functions:
+
+```python
+from multiprocessing import Pool
+
+def _split_traj_collection_multiprocessing(self, n_processes, **kwargs):
+	from movingpandas.tools._multi_threading import split_list
+	
+	p = Pool(n_processes)
+	data = split_list(self.traj.trajectories, n_processes)
+	data = [d for d in data]
+	
+	split_traj_collection_with_kwargs = partial(
+		self._split_traj_collection, **kwargs
+	)
+	
+	splits = []
+	for split in p.map(split_traj_collection_with_kwargs, data):
+		splits.extend(split)
+	
+	result = copy(self.traj)
+	result.trajectories = splits
+	return result
+
+def split_list(a, n):  # source: https://stackoverflow.com/a/2135920/449624
+    k, m = divmod(len(a), n)
+    return (a[i * k + min(i, m) : (i + 1) * k + min(i + 1, m)] for i in range(n))
+
+```
+
+It basically splits the trajectories for each process, and because it is process-based (needed to get around the GIL) multiprocessing, it copies all the data for each process. This copy is not free, but because things are so slow, you don't notice. There is a subtle detail: `self._split_traj_collection` is a bound method, so pickling it also pickles `self`, and `self.traj` is the whole collection. I measured it: for the 100k-point sample the dataset pickles to 5.4 MB and the callable to the same 5.4 MB, once per task, so 70 MB is sent to the workers (13x the data), plus 1.3 s of pickling going in and 0.8 s coming back. At 1M points (measured on an observation-gap run of the same collection) it is 690 MB of pickling for a 53 MB collection. That is a small price here, 2.1 s of a 19.3 s run, but it grows with the data.
+
+And as you saw on the benchmarks at the start, this greater memory cost creates only a small speedup. 
+
+Now, drum roll 🥁 .... It is time to show Fastkit-Mobility does that so much faster. And for that, claude prepared a nice picture that shows the difference of the data layout to help you understand this difference:
+
+<Figure src={data_layout} alt="movingpandas keeps trajectories as objects that point at shapely points; fastmob keeps four flat columns and writes one id column. movingpandas builds one `Trajectory` (a DataFrame whose rows hold shapely `Point` objects) per segment. fastmob reads four flat columns and writes one new one." />
+
+--- 
+
+Let's see the Faskit-Mobility source code. Starting from the python side:
+
+Remember it was called like this:
+
+```python
+fastmob.segment_by_angle(df min_angle=45.0)
+```
+
+Now, looking to the actual function implementation, the source code will be something like this:
+
+```python
+def _segment_dataframe(traj, config, datetime_col, lat_col, lng_col, uid_col, ...):
+    df = nw.from_native(unwrap_native(traj), eager_only=True)# 1
+    df, datetime_col, lat_col, lng_col, uid_col = _detect_trajectory_columns(...) # 1
+    lats = _float_arrow(df.get_column(lat_col)) # 2
+    lngs = _float_arrow(df.get_column(lng_col)) # 2
+    timestamps = _extract_timestamp_arrow(df, datetime_col) # 3
+    _, indices, ends = _build_user_ranges_auto(df, 
+				    uid_col, timestamps, coordinates=(lats, lngs))# 4
+    raw_ids = segment_trajectory_presorted(lats, lngs, 
+								    times_ms, ends, config) # 5
+    return df.with_columns(_uint32_series(df,
+			raw_ids).alias("segment_id")).to_native()  # 6
+
+```
+
+First (#1), we just make sure that we can work with this dataframe, as Fastkit-mobility has compatibility with all the major dataframe libraries, in a eager mode (RAM only), and that we have the data that we want on the dataframe. Next (#2), we extract the coordinates into a zero-copy Arrow array. #3 is responsible to extracting the timestamp array. #4 gets the user ranges in the dataframe, that is where each user starts and ends on the dataframe which takes only about 30ms and allows us to parallellize the next step (see a more detailed analysis on the other blog post). And the only costly part (~400-500ms on the angle change) is the actual rust kernel computation (#5), with #6 taking less than 10ms to update the dataframe.
+
+For the whole GeoLife file (24.2M points, angle change), the six steps measure like this:
+
+<Figure src={fastmob_pipeline} alt="The six steps of a fastmob segmentation call with their timings for Arrow-backed and NumPy-backed pandas. The six steps of one fastmob call on the whole GeoLife file, with timings for Arrow-backed and NumPy-backed pandas. Ranges are across several runs (best of 5 within each run) on a laptop that was never completely idle; the bars show one representative run. The Arrow column assumes the timestamps are already stored as `timestamp[ms]`." caption="The six steps of one call on the whole GeoLife file, in ms." captionSide="right" />
+
+And you can see that the code for #5 is fairly simple, without unnecessary object creation, sorting or copies:
+
+```rust
+let mut comp_dir = bearing_deg(lats[0], lngs[0], lats[1], lngs[1]);
+for i in 1..n {
+    let dt = times[i].seconds_since(times[i - 1]);
+    let dist_km = haversine_km(lats[i-1], lngs[i-1], lats[i], lngs[i]);
+    let speed_kmh = if dt > 0.0 { dist_km / dt * 3600.0 } else { 0.0 };
+    if speed_kmh >= min_speed_kmh {
+        let direction = bearing_deg(lats[i-1], lngs[i-1], lats[i], lngs[i]);
+        if angular_difference(comp_dir, direction) >= min_angle_deg {
+            comp_dir = direction;
+            group += 1;
+        }
+    }
+    out[i] = group;
+}
+```
+
+Compare it with the moving pandas function:
+
+<Figure src={code_gutter} alt="The movingpandas loop and the Rust kernel side by side, with the share of the run next to each expensive line. The same decision in both libraries. Percentages on the left are shares of the 53.5 s run (the insert-and-sort line includes the sort)." caption="Percentages are shares of the 53.5 s run." captionSide="right" />
+
+It just computes the distance, the time delta and the angle between each successive trajectory point, with an output buffer for the segment_ids and is parallelized by user (without copies):
+
+```rust
+ranges.par_iter().for_each(|&(start, end)| {
+    let user_out = unsafe { from_raw_parts_mut(out_ptr.add(start), end - start) };
+    user_out.copy_from_slice(&segment_user_slice(&lats[start..end], &lngs[start..end], ...));
+});
+```
+
+What actually dominates this computation is the trigonometry functions. This is  expected because we want to investigate angle changes :). These trigonometry functions, which are very expensive, uses the default Rust implementation, and in the future maybe I will add SIMD optimizations that might make things 3-4x faster on this kind of thing.
+
+I've not mentioned the presorted and indexed difference here, but again you can refer to the other blog post. The only difference is that in presorted the data access would be cleaner, and faster, but this don't make that much of a difference as this specific function is dominated by the trig functions.
+
+As you can see, Fastkit-mobility is able to be thousands of times faster by just doing the essential. Of course, on the functions that I've not detailed there is checks and other things that make it robust enough to work with several different dataframe libraries (see the timestamp conversion cost of numpy) and sometime it may have some conversion costs, but it is much more flexible than a single dataframe library. Despite all of that, while movingpandas supports projections, fastkit-mobility works with WGS84 coordinates only, but this can change in the future in a fast way.

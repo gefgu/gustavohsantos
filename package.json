@@ -5,11 +5,12 @@
   "scripts": {
     "dev": "astro dev",
     "dev:network": "astro dev --host",
-    "build": "astro check && astro build",
+    "build": "npm run lint:posts && astro check && astro build",
     "preview": "astro preview",
     "preview:network": "astro preview --host",
     "astro": "astro",
-    "lint": "eslint .",
+    "lint": "eslint . && node scripts/lint-posts.mjs",
+    "lint:posts": "node scripts/lint-posts.mjs",
     "lint:fix": "eslint . --fix",
     "devto": "node scripts/devto.mjs"
   },

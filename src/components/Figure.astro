@@ -4,16 +4,21 @@ import type { ImageMetadata } from "astro";
 
 type Props = {
   src: ImageMetadata;
+  /** Full description, read by screen readers and search engines. */
   alt: string;
-  caption: string;
+  /** Short visible caption. Leave it out when the text already explains the figure. */
+  caption?: string;
+  /** "right" puts the caption beside the picture on wide screens (below it otherwise). */
+  captionSide?: "below" | "right";
 };
 
-const { src, alt, caption } = Astro.props;
+const { src, alt, caption, captionSide = "below" } = Astro.props;
+const beside = Boolean(caption) && captionSide === "right";
 ---
 
-<figure>
+<figure class:list={["fig", { beside }]}>
   <Image src={src} alt={alt} />
-  <figcaption>{caption}</figcaption>
+  {caption && <figcaption>{caption}</figcaption>}
 </figure>
 
 <style>
@@ -28,5 +33,25 @@ const { src, alt, caption } = Astro.props;
     font-size: 0.85rem;
     line-height: 1.5;
     text-align: center;
+  }
+
+  @media (min-width: 1100px) {
+    .beside {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 13rem;
+      gap: 1.5rem;
+      align-items: center;
+      width: min(calc(100vw - 3rem), 1380px);
+      position: relative;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .beside figcaption {
+      margin: 0;
+      text-align: left;
+      font-size: 0.75rem;
+      border-left: 3px solid var(--rule);
+      padding-left: 0.9rem;
+    }
   }
 </style>

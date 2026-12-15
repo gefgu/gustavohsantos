@@ -1,0 +1,35 @@
+---
+// Text on the left (default slot), figure on the right (slot="figure"). Stacks on narrow screens.
+---
+
+<div class="sbs">
+  <div class="text"><slot /></div>
+  <div class="figure"><slot name="figure" /></div>
+</div>
+
+<style>
+  .sbs {
+    margin-block: 1.5rem;
+  }
+  .sbs :global(figure) {
+    margin-block: 1rem;
+  }
+  @media (min-width: 1100px) {
+    .sbs {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: 2.5rem;
+      align-items: center;
+      width: min(calc(100vw - 3rem), 1380px);
+      position: relative;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .text > :global(:first-child) {
+      margin-top: 0;
+    }
+    .text > :global(:last-child) {
+      margin-bottom: 0;
+    }
+  }
+</style>
