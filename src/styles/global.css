@@ -222,7 +222,7 @@ html #back-to-top {
 html.scrolled #back-to-top {
   @apply opacity-100 pointer-events-auto;
 }
-/* Copy button on code blocks (added by the script in the blog post page). */
+/* Copy button on code blocks. */
 .code-wrap {
   position: relative;
 }
@@ -231,6 +231,9 @@ html.scrolled #back-to-top {
   top: 0.4rem;
   right: 0.4rem;
   z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
   padding: 0.15rem 0.55rem;
   font: 600 0.7rem ui-sans-serif, system-ui, sans-serif;
   color: var(--mut);
@@ -238,18 +241,15 @@ html.scrolled #back-to-top {
   border: 1px solid var(--rule);
   border-radius: 5px;
   cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.15s;
 }
-.code-wrap:hover .copy-btn,
-.code-wrap .copy-btn:focus-visible,
-.code-wrap .copy-btn.done {
-  opacity: 1;
-}
-@media (hover: none) {
-  .code-wrap .copy-btn {
-    opacity: 1;
-  }
+.code-wrap .copy-btn::before {
+  content: "";
+  width: 0.55rem;
+  height: 0.65rem;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  box-shadow: -2px -2px var(--bg), -3px -3px currentColor;
+  margin-left: 3px;
 }
 .code-wrap .copy-btn:hover {
   color: var(--fg);
@@ -261,5 +261,5 @@ article :not(pre) > code::after {
   content: none;
 }
 .code-wrap pre {
-  padding-right: 4.2rem;
+  padding-right: 5rem;
 }

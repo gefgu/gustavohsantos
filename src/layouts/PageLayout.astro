@@ -31,3 +31,44 @@ const { title, ...metadata } = Astro.props;
     <BackToTop />
   </body>
 </html>
+
+<script>
+  function addCopyButtons() {
+    document.querySelectorAll("main pre > code").forEach((code) => {
+      const block = code.parentElement;
+      if (!block || block.parentElement?.classList.contains("code-wrap")) return;
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "code-wrap";
+      block.replaceWith(wrapper);
+
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "copy-btn";
+      button.textContent = "Copy";
+      button.setAttribute("aria-label", "Copy code");
+      let resetTimer: number;
+
+      button.addEventListener("click", async () => {
+        const source = (code.textContent ?? "").replace(/\n$/, "");
+        try {
+          await navigator.clipboard.writeText(source);
+          button.textContent = "Copied";
+          button.setAttribute("aria-label", "Code copied");
+          window.clearTimeout(resetTimer);
+          resetTimer = window.setTimeout(() => {
+            button.textContent = "Copy";
+            button.setAttribute("aria-label", "Copy code");
+          }, 1600);
+        } catch {
+          window.prompt("Copy this code", source);
+        }
+      });
+
+      wrapper.append(block, button);
+    });
+  }
+
+  document.addEventListener("astro:page-load", addCopyButtons);
+  addCopyButtons();
+</script>

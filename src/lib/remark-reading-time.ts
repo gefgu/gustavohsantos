@@ -1,7 +1,6 @@
 import type { Root, RootContent } from "mdast";
 import type { VFile } from "vfile";
 
-const WORDS_PER_MINUTE = 200;
 const segmenter = new Intl.Segmenter("en", { granularity: "word" });
 
 function countWords(node: Root | RootContent): number {
@@ -16,11 +15,13 @@ function countWords(node: Root | RootContent): number {
   return 0;
 }
 
-export default function remarkReadingTime() {
+export default function remarkReadingTime({ wordsPerMinute }: { wordsPerMinute: number }) {
   return (tree: Root, file: VFile) => {
     const frontmatter = file.data.astro?.frontmatter;
     if (frontmatter) {
-      frontmatter.readingMinutes = Math.max(1, Math.ceil(countWords(tree) / WORDS_PER_MINUTE));
+      const wordCount = countWords(tree);
+      frontmatter.wordCount = wordCount;
+      frontmatter.readingMinutes = Math.max(1, Math.ceil(wordCount / wordsPerMinute));
     }
   };
 }

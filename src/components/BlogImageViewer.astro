@@ -1,0 +1,159 @@
+<dialog class="image-viewer" aria-label="Enlarged blog image" data-blog-image-viewer>
+  <form method="dialog">
+    <button type="submit" aria-label="Close image viewer" autofocus>×</button>
+  </form>
+  <div class="image-area" tabindex="0" role="region" aria-label="Image viewing area">
+    <img alt="" />
+  </div>
+</dialog>
+
+<style>
+  :global(article .blog-image-trigger) {
+    position: relative;
+    display: block;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    margin-inline: auto;
+    cursor: zoom-in;
+  }
+
+  :global(article .blog-image-expand-icon) {
+    position: absolute;
+    inset-block-start: 0.5rem;
+    inset-inline-end: 0.5rem;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.35rem;
+    background: rgb(0 0 0 / 75%);
+    color: white;
+    font-size: 1.15rem;
+    line-height: 1;
+    opacity: 0;
+  }
+
+  @media (hover: hover) {
+    :global(article .blog-image-trigger:hover .blog-image-expand-icon) {
+      opacity: 1;
+    }
+  }
+
+  :global(article .blog-image-trigger:focus-visible .blog-image-expand-icon) {
+    opacity: 1;
+  }
+
+  :global(article .blog-image-trigger:focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  :global(html:has(.image-viewer[open])) {
+    overflow: hidden;
+  }
+
+  :global(article :is(.pair, .sbs .figure, .fig.beside) img) {
+    box-shadow: 0 2px 8px rgb(0 0 0 / 15%);
+  }
+
+  .image-viewer {
+    position: fixed;
+    inset: 0;
+    width: min(96vw, 100rem);
+    height: min(92dvh, 70rem);
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    padding: 0.75rem;
+    border: 0;
+    background: transparent;
+    color: white;
+  }
+
+  .image-viewer[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  .image-viewer::backdrop {
+    background: rgb(0 0 0 / 75%);
+  }
+
+  form {
+    justify-self: end;
+  }
+
+  form button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid rgb(255 255 255 / 40%);
+    border-radius: 50%;
+    background: rgb(0 0 0 / 65%);
+    font-size: 1.65rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  form button:hover {
+    background: black;
+  }
+
+  .image-area {
+    display: flex;
+    overflow: auto;
+  }
+
+  .image-area img {
+    width: 100%;
+    height: auto;
+    align-self: start;
+    margin-block: auto;
+  }
+</style>
+
+<script>
+  function setupImageViewer() {
+    const dialog = document.querySelector<HTMLDialogElement>("[data-blog-image-viewer]");
+    const imageArea = dialog?.querySelector<HTMLElement>(".image-area");
+    const enlarged = imageArea?.querySelector("img");
+    if (!dialog || !imageArea || !enlarged || dialog.dataset.ready) return;
+    dialog.dataset.ready = "true";
+
+    document.querySelectorAll<HTMLImageElement>("main article img").forEach((image) => {
+      const trigger = document.createElement("button");
+      trigger.type = "button";
+      trigger.className = "blog-image-trigger";
+      trigger.setAttribute("aria-haspopup", "dialog");
+      trigger.setAttribute("aria-label", image.alt ? `Enlarge image: ${image.alt}` : "Enlarge image");
+
+      const visual = image.closest("picture") ?? image;
+      visual.replaceWith(trigger);
+      const icon = document.createElement("span");
+      icon.className = "blog-image-expand-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = "⤢";
+      trigger.append(visual, icon);
+
+      trigger.addEventListener("click", () => {
+        enlarged.src = image.currentSrc || image.src;
+        enlarged.alt = image.alt;
+        dialog.showModal();
+        imageArea.scrollTop = 0;
+      });
+    });
+
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+
+    dialog.addEventListener("close", () => {
+      if (!dialog.open) enlarged.removeAttribute("src");
+    });
+  }
+
+  document.addEventListener("astro:page-load", setupImageViewer);
+  setupImageViewer();
+</script>

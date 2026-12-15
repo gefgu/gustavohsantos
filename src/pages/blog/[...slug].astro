@@ -3,7 +3,8 @@ import { type CollectionEntry, getCollection } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
 import GitHubCallout from "@components/GitHubCallout.astro";
-import { authorId, FASTMOB_PATH } from "../../lib/seo";
+import BlogImageViewer from "@components/BlogImageViewer.astro";
+import { authorId, canonicalUrl, FASTMOB_PATH } from "../../lib/seo";
 import { SITE } from "@consts";
 import "katex/dist/katex.min.css";
 
@@ -24,48 +25,65 @@ const metadata = {
   author: { "@type": "Person", "@id": authorId(), name: SITE.NAME },
 };
 const aboutFastmob = ["why-fastkit-mobility-is-so-much-faster", "how-to-find-friendships-in-the-city"].includes(post.slug);
-const readingMinutes = remarkPluginFrontmatter.readingMinutes;
+const { readingMinutes, wordCount } = remarkPluginFrontmatter;
 ---
 
 <PageLayout title={post.data.title} description={post.data.description} image={post.data.image} publishedAt={publishedAt} structuredData={metadata}>
   <Container>
     <h1 class="animate">{post.data.title}</h1>
     <p class="meta animate">
-      <time datetime={publishedAt}>{publishedAt.slice(0, 10)}</time> · {readingMinutes} min read
+      <time datetime={publishedAt}>{publishedAt.slice(0, 10)}</time> · {readingMinutes} min read · {wordCount.toLocaleString("en")} {wordCount === 1 ? "word" : "words"}
+      <button class="share-post" type="button" data-share-url={canonicalUrl(Astro.url.pathname)} data-share-title={post.data.title}>
+        Share
+      </button>
+      <span role="status" data-share-status></span>
     </p>
     <article class="animate">
       <Content />
       {aboutFastmob && <p><a href={FASTMOB_PATH}>Fastkit-Mobility installation and documentation</a></p>}
       {post.data.githubRepository && <GitHubCallout repository={post.data.githubRepository} />}
     </article>
+    <BlogImageViewer />
   </Container>
 </PageLayout>
 
+<style>
+  .share-post {
+    margin-inline-start: 0.5rem;
+    padding: 0.25rem 0.55rem;
+    border: 1px solid currentColor;
+    border-radius: 0.35rem;
+    cursor: pointer;
+  }
+
+  .share-post:hover {
+    text-decoration: underline;
+  }
+</style>
+
 <script>
-  // Add a copy button to every code block in the article.
-  document.querySelectorAll<HTMLPreElement>("article pre").forEach((pre) => {
-    const wrap = document.createElement("div");
-    wrap.className = "code-wrap";
-    pre.replaceWith(wrap);
-    wrap.appendChild(pre);
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "copy-btn";
-    btn.textContent = "Copy";
-    btn.setAttribute("aria-label", "Copy code to clipboard");
-    btn.addEventListener("click", async () => {
+  document.addEventListener("click", async (event) => {
+    if (!(event.target instanceof Element)) return;
+    const button = event.target.closest<HTMLButtonElement>("button[data-share-url]");
+    const url = button?.dataset.shareUrl;
+    const status = button?.parentElement?.querySelector("[data-share-status]");
+    if (!url || !status) return;
+
+    status.textContent = "";
+    if (navigator.share) {
       try {
-        await navigator.clipboard.writeText(pre.innerText.replace(/\n$/, ""));
-        btn.textContent = "Copied";
-      } catch {
-        btn.textContent = "Press Ctrl+C";
+        await navigator.share({ title: button.dataset.shareTitle, url });
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") return;
       }
-      btn.classList.add("done");
-      setTimeout(() => {
-        btn.textContent = "Copy";
-        btn.classList.remove("done");
-      }, 1600);
-    });
-    wrap.appendChild(btn);
+    }
+
+    try {
+      await navigator.clipboard.writeText(url);
+      status.textContent = "Link copied";
+    } catch {
+      window.prompt("Copy this link", url);
+    }
   });
 </script>

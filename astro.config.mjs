@@ -10,7 +10,7 @@ export default defineConfig({
   site: "https://gustavohsantos.com",
   integrations: [mdx(), sitemap(), tailwind()],
   markdown: {
-    remarkPlugins: [remarkMath, remarkReadingTime],
+    remarkPlugins: [remarkMath, [remarkReadingTime, { wordsPerMinute: 200 }]],
     rehypePlugins: [rehypeKatex],
     shikiConfig: { wrap: true },
   },
