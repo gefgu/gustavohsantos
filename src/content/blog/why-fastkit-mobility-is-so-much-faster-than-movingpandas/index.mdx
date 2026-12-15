@@ -14,6 +14,7 @@ import signature from "./signature.png";
 import hero from "./hero.png";
 import trajectory_day from "./trajectory_day.png";
 import angle_rule from "./angle_rule.png";
+import angleRuleVideo from "./angle-rule.mp4?url";
 import scaling_small_multiples from "./scaling_small_multiples.png";
 import all_methods_s100k from "./all_methods_s100k.png";
 import movingpandas_breakdown from "./movingpandas_breakdown.png";
@@ -45,6 +46,17 @@ The angle segmentation works by comparing, for every point, its heading with the
 
 <div slot="figure">
 <Figure src={angle_rule} alt="How angle-change segmentation decides where a new segment starts. Angle-change segmentation. Each point's heading is compared with the reference heading, the one where the current segment began. A turn of min_angle or more, at min_speed or more, starts a new segment and resets the reference." />
+<video
+  src={angleRuleVideo}
+  width="2400"
+  height="1380"
+  style="display: block; max-width: 100%; height: auto;"
+  autoplay
+  muted
+  loop
+  playsinline
+  aria-label="Animated walkthrough of the angle rule for trajectory segmentation"
+></video>
 </div>
 
 </SideBySide>
