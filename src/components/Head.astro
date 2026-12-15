@@ -35,6 +35,61 @@ const jsonLd = structuredData && JSON.stringify({
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+    let preference;
+    try {
+      preference = localStorage.getItem("theme");
+    } catch {
+      // The theme can still be changed for this visit.
+    }
+
+    function isDark() {
+      if (preference === "dark" || preference === "light") return preference === "dark";
+      return systemTheme.matches;
+    }
+
+    function applyTheme() {
+      const dark = isDark();
+      root.classList.toggle("dark", dark);
+      const button = document.querySelector("[data-theme-toggle]");
+      if (button) {
+        button.setAttribute("aria-pressed", String(dark));
+        button.hidden = false;
+      }
+    }
+
+    applyTheme();
+
+    document.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element) || !event.target.closest("[data-theme-toggle]")) return;
+      preference = isDark() ? "light" : "dark";
+      try {
+        localStorage.setItem("theme", preference);
+      } catch {
+        // Keep the selection in memory when storage is unavailable.
+      }
+      applyTheme();
+    });
+
+    systemTheme.addEventListener("change", applyTheme);
+    document.addEventListener("astro:before-swap", (event) => {
+      event.newDocument.documentElement.classList.toggle("dark", isDark());
+    });
+    document.addEventListener("DOMContentLoaded", applyTheme, { once: true });
+
+    function onScroll() {
+      root.classList.toggle("scrolled", window.scrollY > 0);
+    }
+    document.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("astro:after-swap", () => {
+      applyTheme();
+      onScroll();
+    });
+  })();
+</script>
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="generator" content={Astro.generator} />
@@ -84,92 +139,4 @@ const jsonLd = structuredData && JSON.stringify({
       ),
     ].forEach((link) => link.remove())
   );
-</script>
-
-<script is:inline>
-  function init() {
-    preloadTheme();
-    onScroll();
-
-    const backToPrev = document.getElementById("back-to-prev");
-    backToPrev?.addEventListener("click", () => window.history.back());
-
-    const lightThemeButton = document.getElementById("light-theme-button");
-    lightThemeButton?.addEventListener("click", () => {
-      localStorage.setItem("theme", "light");
-      toggleTheme(false);
-    });
-
-    const darkThemeButton = document.getElementById("dark-theme-button");
-    darkThemeButton?.addEventListener("click", () => {
-      localStorage.setItem("theme", "dark");
-      toggleTheme(true);
-    });
-
-    const systemThemeButton = document.getElementById("system-theme-button");
-    systemThemeButton?.addEventListener("click", () => {
-      localStorage.setItem("theme", "system");
-      toggleTheme(window.matchMedia("(prefers-color-scheme: dark)").matches);
-    });
-
-    window.matchMedia("(prefers-color-scheme: dark)")
-      .addEventListener("change", event => {
-        if (localStorage.theme === "system" || !localStorage.theme) {
-          toggleTheme(event.matches);
-        }
-      }
-    );
-
-    document.addEventListener("scroll", onScroll);
-  }
-
-  function onScroll() {
-    if (window.scrollY > 0) {
-      document.documentElement.classList.add("scrolled");
-    } else {
-      document.documentElement.classList.remove("scrolled");
-    }
-  }
-
-function toggleTheme(dark) {
-    const css = document.createElement("style");
-
-    css.appendChild(
-      document.createTextNode(
-        `* {
-             -webkit-transition: none !important;
-             -moz-transition: none !important;
-             -o-transition: none !important;
-             -ms-transition: none !important;
-             transition: none !important;
-          }
-        `,
-      )
-    );
-
-    document.head.appendChild(css);
-
-    if (dark) {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
-
-  window.getComputedStyle(css).opacity;
-    document.head.removeChild(css);
-  }
-
-  function preloadTheme() {
-    const userTheme = localStorage.theme;
-
-    if (userTheme === "light" || userTheme === "dark") {
-      toggleTheme(userTheme === "dark");
-    } else {
-      toggleTheme(window.matchMedia("(prefers-color-scheme: dark)").matches);
-    }
-  }
-
-  document.addEventListener("DOMContentLoaded", () => init());
-  document.addEventListener("astro:after-swap", () => init());
-  preloadTheme();
 </script>

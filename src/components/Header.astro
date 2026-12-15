@@ -15,10 +15,61 @@ const active = (href: string) =>
 <header>
   <div class="mx-auto max-w-2xl px-5 flex flex-wrap justify-between items-baseline gap-x-6 gap-y-2">
     <a href="/" class="site-name">{SITE.NAME}</a>
-    <nav class="flex flex-wrap gap-x-5 gap-y-2">
-      {nav.map((n) => (
-        <a href={n.href} aria-current={active(n.href) ? "page" : undefined}>{n.name}</a>
-      ))}
-    </nav>
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+      <nav class="flex flex-wrap gap-x-5 gap-y-2">
+        {nav.map((n) => (
+          <a href={n.href} aria-current={active(n.href) ? "page" : undefined}>{n.name}</a>
+        ))}
+      </nav>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Dark mode" aria-pressed="false" hidden>
+        <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.9 13.4A9 9 0 0 1 10.6 3.1a9 9 0 1 0 10.3 10.3Z" />
+        </svg>
+        <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+        </svg>
+      </button>
+    </div>
   </div>
 </header>
+
+<style>
+  .theme-toggle {
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--mut);
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .theme-toggle:not([hidden]) {
+    display: inline-flex;
+  }
+
+  .theme-toggle svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .theme-toggle[aria-pressed="false"] .theme-sun,
+  .theme-toggle[aria-pressed="true"] .theme-moon {
+    display: none;
+  }
+
+  .theme-toggle:hover {
+    background: var(--code);
+  }
+
+  .theme-toggle[aria-pressed="true"] {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .theme-toggle:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+</style>
