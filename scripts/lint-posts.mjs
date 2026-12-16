@@ -2,6 +2,7 @@
 //  1. No :emoji_shortcodes: (write the emoji itself; shortcodes only render on some platforms).
 //  2. Every <Figure> has a detailed alt (at least 40 characters).
 //  3. In posts dated 2026-12-15 or later, captions are short (at most 140 characters); older posts are exempt.
+//  4. In posts dated 2026-12-16 or later, old and new code go in <CodeDiff>, not one block with # Old / # New comments.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -31,6 +32,14 @@ for (const file of posts(root)) {
   });
   const date = (text.match(/^date:\s*(\S+)/m) ?? [])[1] ?? "";
   const shortCaptions = date >= "2026-12-15";
+  if (date >= "2026-12-16") {
+    for (const m of text.matchAll(/^```[^\n]*\n([\s\S]*?)^```/gm)) {
+      if (/^\s*(#|\/\/)\s*(old|original)\b/im.test(m[1]) && /^\s*(#|\/\/)\s*(new|updated)\b/im.test(m[1])) {
+        const line = text.slice(0, m.index).split("\n").length;
+        problems.push(`${rel}:${line}: old and new code in one block; use <CodeDiff> with two blocks (see AGENTS.md)`);
+      }
+    }
+  }
   for (const m of text.matchAll(/<Figure\b[\s\S]*?\/>/g)) {
     const tag = m[0];
     const line = text.slice(0, m.index).split("\n").length;

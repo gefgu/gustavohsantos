@@ -5,6 +5,7 @@ date: 2026-12-16
 ---
 
 import Figure from "@components/Figure.astro";
+import CodeDiff from "@components/CodeDiff.astro";
 import breakdown from "./movingpandas_breakdown.png";
 import code_gutter from "./code_gutter.png";
 import ten_x from "./ten_x_1_process.png";
@@ -27,49 +28,48 @@ Ok, let's start with the dirChange column, for some reason, movingpandas spends 
 
 So, borrowing from Fastkit-Mobility, we are going to use a flat buffer (numpy array) to hold these segment ids (dirChange) and then groupby the dataframe using instead of the new column:
 
-```python
-# Old Code
+<CodeDiff title="segment ids" before="55 s" after="41 s" scope="angle split">
 
+```python
 comp_dir = traj.df[direction_col_name].iloc[0]
 traj.df["dirChange"] = -1
 dir_group = 0
 
 for i, (direction, speed) in enumerate(
-		zip(traj.df[direction_col_name].tolist(), 
-		traj.df[speed_col_name].tolist())
+	zip(traj.df[direction_col_name].tolist(), traj.df[speed_col_name].tolist())
 ):
 	if speed >= min_speed:
 		if angular_difference(comp_dir, direction) >= min_angle:
 			comp_dir = direction
 			dir_group += 1
+
 	traj.df.iloc[i, traj.df.columns.get_loc("dirChange")] = dir_group
 
 dfs = [group[1] for group in traj.df.groupby(traj.df["dirChange"])]
-
 for i, df in enumerate(dfs):
 	df = df.drop(columns=["dirChange"])
-
 	if len(df) > 1:
 		prev_index = dfs[i - 1].iloc[-1].name
 		prev_values = dfs[i - 1].iloc[-1].to_dict()
-	
-	if i > 0:
-		df.loc[prev_index] = prev_values
-		df = df.sort_index(ascending=True)
-	
-	result.append(
-		Trajectory(
-			df,
-			f"{traj.id}_{i}",
-			traj_id_col=traj.get_traj_id_col(),
-			x=traj.x,
-			y=traj.y,
-			crs=traj.crs,
-		))
+		if i > 0:
+			df.loc[prev_index] = prev_values
+			df = df.sort_index(ascending=True)
+
+		result.append(
+			Trajectory(
+				df,
+				f"{traj.id}_{i}",
+				traj_id_col=traj.get_traj_id_col(),
+				x=traj.x,
+				y=traj.y,
+				crs=traj.crs,
+			)
+		)
 
 return TrajectoryCollection(result, min_length=min_length)
+```
 
-# New Code
+```python
 comp_dir = traj.df[direction_col_name].iloc[0]
 segment_ids = []
 dir_group = 0
@@ -106,8 +106,9 @@ for i, df in enumerate(dfs):
 		)
 
 return TrajectoryCollection(result, min_length=min_length)
-
 ```
+
+</CodeDiff>
 
 Basically 3 line changes, but we needed to make a .copy() call inside of the loop, because pandas' copy-on-write happened during the .drop call, which now needs to be explicit. But, if you look to the benchmark, this took the runtime from around 55s to 41s, a \~14s reduction! Amazing! 
 
@@ -156,10 +157,9 @@ This further reduces our time to about \~20s, with the function already about 3x
 ---
 With this improved, let's go to the row-by-row speed computation and turn into a vectorized version:
 
+<CodeDiff title="_get_df_with_speed" before="7.5 s" after="140 ms" scope="function only">
+
 ```python
-
-# Old version
-
 @requires_geometry
 def _get_df_with_speed(self, conversion, name=SPEED_COL_NAME):
 	temp_df = self._get_df_with_timedelta(name="delta_t")
@@ -175,9 +175,9 @@ def _get_df_with_speed(self, conversion, name=SPEED_COL_NAME):
 	temp_df.at[t0, name] = temp_df.iloc[1][name]
 	temp_df = temp_df.drop(columns=["prev_pt", "delta_t"])
 	return temp_df
-	
-# New version:
+```
 
+```python
 @requires_geometry
 def _get_df_with_speed(self, conversion, name=SPEED_COL_NAME):
 	geom = self.df.geometry.array
@@ -216,6 +216,8 @@ def _get_df_with_speed(self, conversion, name=SPEED_COL_NAME):
 	return temp_df
 ```
 
+</CodeDiff>
+
 Now, instead of computing the timedelta, which copied the dataframe and with a pandas .diff created a new column inside of the dataframe (which was going to dropped in the future), we now do: `dt = (self.df.index[1:] - self.df.index[:-1]).total_seconds().to_numpy()`, returning the time delta directly into a numpy array. 
 
 For the speed itself, we get the vectors for both the lat and lon (x and y), allocate a vector for the speed in numpy. Then, we compute all the distances with vectorized methods, geodesic for lat/lon and euclidean for projected, writing directly to the speed vector. Then, we just handle the conversion, divide by the time, make sure consecutive points receive 0 speed, and return the dataframe with speed.
@@ -226,9 +228,9 @@ Overall, this made the original \_get\_df\_with\_speed function that took around
 
 Let's go to the add direction function now, making it vectorized:
 
-```python
-# Old code
+<CodeDiff title="add_direction" before="14 s" after="13 s" scope="angle split">
 
+```python
 @requires_geometry
 def add_direction(self, overwrite=False, name=DIRECTION_COL_NAME):
 	self.direction_col_name = name
@@ -245,9 +247,9 @@ def add_direction(self, overwrite=False, name=DIRECTION_COL_NAME):
 	self.df.at[t0, name] = self.df.iloc[1][name]
 	self.df.drop(columns=["prev_pt"], inplace=True)
 	return self
-        
-        
-# New Code
+```
+
+```python
 @requires_geometry
 def add_direction(self, overwrite=False, name=DIRECTION_COL_NAME):
 	self.direction_col_name = name
@@ -288,6 +290,8 @@ def add_direction(self, overwrite=False, name=DIRECTION_COL_NAME):
 	return self
 ```
 
+</CodeDiff>
+
 This is very similar to the speed one, instead of creating a column to be dropped soon, and computing things row-by-row, we instead take the full array and let numpy compute the bearing for us for all rows, and only at the end update the dataframe.
 
 This made the overall run from \~14s to 13s, not much, but cool enough!
@@ -323,8 +327,9 @@ def _split_traj_collection(self, trajs, **kwargs):
 
 It checks if the segmented trajectory has the right size, in the following way:
 
+<CodeDiff title="measure_length" before="9 s" after="6 s" scope="angle split">
+
 ```python
-# old code 
 def measure_length(geoseries, spherical=False, conversion=None):
     """
     Returns the total distance between the points of the geoseries
@@ -339,8 +344,9 @@ def measure_length(geoseries, spherical=False, conversion=None):
         length = length / conversion.distance
 
     return length
-    
-# new code
+```
+
+```python
 def measure_length(geoseries, spherical=False, conversion=None):
     """
     Returns the total distance between the points of the geoseries
@@ -358,6 +364,8 @@ def measure_length(geoseries, spherical=False, conversion=None):
     return length
 ```
 
+</CodeDiff>
+
 It copies the geometric objects into tuples for the computation, which again we vectorized in a very similar way to what we did with speed.
 
 Taking a look at the overall angle splitter, we see that it takes around \~6s on a single process!! While not exactly a 10x speed-up, I will tell myself that we made movingpandas 10x faster today!
@@ -369,8 +377,9 @@ Now let's proceed to all the other 5 segmentation methods... Keep in mind that s
 ---
 Starting with the observation gap segmentation one:
 
+<CodeDiff title="ObservationGapSplitter" before="4 s" after="0.5 s">
+
 ```python
-# Old code
 def _split_traj(self, traj, gap, min_length=0):
 	result = []
 	temp_df = traj.df.copy()
@@ -392,9 +401,9 @@ def _split_traj(self, traj, gap, min_length=0):
 				)
 			)
 	return TrajectoryCollection(result, min_length=min_length)
-	
-	
-# New Code
+```
+
+```python
 def _split_traj(self, traj, gap, min_length=0):
 	result = []
 	times = traj.df.index
@@ -418,6 +427,8 @@ def _split_traj(self, traj, gap, min_length=0):
 	return TrajectoryCollection(result, min_length=min_length)
 ```
 
+</CodeDiff>
+
 Again, we replace the expensive groupby, which creates small dataframes, with the numpy-based slicing where the time delta is greater than the gap. Originally, this function took around \~4s and now it takes around \~0.5s! Really nice!
 
 And the bonus point is that it already makes the speed splitter faster:
@@ -437,6 +448,8 @@ Because it uses our speed vectorization and the updated observation gap it alrea
 ---
 
 Now, the TemporalSplitter
+
+<CodeDiff title="TemporalSplitter" before="4 s" after="0.3 s">
 
 ```python
 def _split_traj(self, traj, mode="day", min_length=0):
@@ -477,10 +490,9 @@ def _split_traj(self, traj, mode="day", min_length=0):
 				)
 			)
 	return TrajectoryCollection(result, min_length=min_length)
-	
-	
-# New Code
+```
 
+```python
 def _split_traj(self, traj, mode="day", min_length=0):
 	result = []
 	modes = {"hour": "h", "day": "D", "month": "ME", "year": "YE"}
@@ -518,6 +530,8 @@ def _split_traj(self, traj, mode="day", min_length=0):
 	return TrajectoryCollection(result, min_length=min_length)
 ```
 
+</CodeDiff>
+
 Again, we apply slicing instead of iterating and writing/reading from the dataframe in each row. We still need to use the pandas groupby to segment by the temporal frequencies, but use that only to know the size of each group, and with the sorted index (Trajectory constructor always sorts things, otherwise we sort again), we get where each block starts and ends so we can slice the original dataframe and create the Trajectory objects, which copies the slices.
 
 This made the original version of \~4s take only \~0.3s! Amazing!!!
@@ -526,9 +540,9 @@ This made the original version of \~4s take only \~0.3s! Amazing!!!
 
 Now, finally the ValueChange splitter, which splits based on value changes:
 
-```python
+<CodeDiff title="ValueChangeSplitter" before="85 s" after="13 s">
 
-# Old Code
+```python
 def _split_traj(self, traj, col_name, min_length=0):
 	result = []
 	temp_df = traj.df.copy()
@@ -555,10 +569,9 @@ def _split_traj(self, traj, col_name, min_length=0):
 				)
 			)
 	return TrajectoryCollection(result, min_length=min_length)
+```
 
-
-
-# New Code
+```python
 def _split_traj(self, traj, col_name, min_length=0):
 	result = []
 	values = traj.df[col_name]
@@ -581,8 +594,9 @@ def _split_traj(self, traj, col_name, min_length=0):
 				)
 			)
 	return TrajectoryCollection(result, min_length=min_length)
-
 ```
+
+</CodeDiff>
 
 Again, the idea is just to take a look at where the values change using a vectorized numpy approach, and slice the dataframe again.
 
@@ -592,18 +606,17 @@ It took the overall function from \~85s to only \~13s!! Amazing!
 
 Another optimization that I did at the start, but forgot to benchmark was this one:
 
-```python
-# Inside of Trajectory's contructor
+<CodeDiff title="Trajectory.__init__">
 
-# Original code
+```python
 df = self._prepare_dataframe(df, t, x, y, crs)
 df = self._handle_timezone(df)
 df.sort_index(inplace=True)
 self.df = df[~df.index.duplicated(keep="first")].copy()
 self.crs = self.df.crs
+```
 
-
-# Updated code
+```python
 df = self._prepare_dataframe(df, t, x, y, crs)
 df = self._handle_timezone(df)
 if not df.index.is_monotonic_increasing: 
@@ -613,6 +626,8 @@ if not df.index.is_unique:
 self.df = df.copy()
 self.crs = self.df.crs
 ```
+
+</CodeDiff>
 
 I just think that is nice to check if the data is sorted and unique before doing the expensive operations! 
 
