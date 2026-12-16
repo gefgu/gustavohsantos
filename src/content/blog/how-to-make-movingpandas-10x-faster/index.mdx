@@ -11,7 +11,7 @@ import ten_x from "./ten_x_1_process.png";
 
 If you have read my last post [Why is Fastkit-Mobility so much faster than movingpandas?](https://gustavohsantos.com/blog/why-fastkit-mobility-is-so-much-faster-than-movingpandas/), you saw that movingpandas is doing a lot unnecessary work for its segmentation tasks, which makes its up to tens of thousands of times slower (most of the time :) than Fastkit-Mobility.
 
-Now, the guys behind [**scikit-mobility**](https://github.com/scikit-mobility/scikit-mobility/) asked me if Fastkit-Mobility was really necessary, more specifically, if it is necessary to use Rust to make the library faster, or if a smarter use of modern Python was enough for the speed-up. As the creator of Fastkit-Mobility, I still want to have the fastest library, but I also believe this is a interesting thing to investigate and level-up the competition. As movingpandas seems to still be actively maintained, in this blog post, I will guide you through my process to use my findings from the latest blog post to make a hand-made PR (with AI-assisted check) to movingpandas making it up to XX times faster.
+Now, the guys behind [**scikit-mobility**](https://github.com/scikit-mobility/scikit-mobility/) asked me if Fastkit-Mobility was really necessary, more specifically, if it is necessary to use Rust to make the library faster, or if a smarter use of modern Python was enough for the speed-up. As the creator of Fastkit-Mobility, I still want to have the fastest library, but I also believe this is a interesting thing to investigate and level-up the competition. As movingpandas seems to still be actively maintained, in this blog post, I will guide you through my process to use my findings from the latest blog post to make a hand-made PR (with AI-assisted check) to movingpandas making it up to 24 times faster.
 
 Remember the breakdown that I made on the last post:
 
@@ -109,7 +109,7 @@ return TrajectoryCollection(result, min_length=min_length)
 
 ```
 
-Basically 3 line changes, but we needed to make a .copy() call inside of the loop, because pandas' copy-on-write happened during the .drop call, which now needs to be explicit. But, if you look to the benchmark, this took the runtime from around XXs to XXs, in XX (\~10)s reduction! Amazing! 
+Basically 3 line changes, but we needed to make a .copy() call inside of the loop, because pandas' copy-on-write happened during the .drop call, which now needs to be explicit. But, if you look to the benchmark, this took the runtime from around 55s to 41s, a \~14s reduction! Amazing! 
 
 But we can do this in a even better manner. If you remember, another bottleneck is copying the last  row of the previous dataframe into the next dataframe for each dataframe. We can actually do this with more modern numpy and pandas, avoiding this read and write in every single iteration:
 
@@ -220,7 +220,7 @@ Now, instead of computing the timedelta, which copied the dataframe and with a p
 
 For the speed itself, we get the vectors for both the lat and lon (x and y), allocate a vector for the speed in numpy. Then, we compute all the distances with vectorized methods, geodesic for lat/lon and euclidean for projected, writing directly to the speed vector. Then, we just handle the conversion, divide by the time, make sure consecutive points receive 0 speed, and return the dataframe with speed.
 
-Overall, this made the original \_get\_df\_with\_speed function that took around Xs on our benchmarked scenario, take only Xms, which is huge! The total runtime for the angle split now went from \~20s to \~14s! A huge win!
+Overall, this made the original \_get\_df\_with\_speed function that took around 7.5s on our benchmarked scenario, take only \~140ms, which is huge! The total runtime for the angle split now went from \~20s to \~14s! A huge win!
 
 ---
 
