@@ -25,3 +25,6 @@ pnpm-debug.log*
 
 # generated dev.to drafts
 devto/out/
+
+# local reference papers (not published)
+references/

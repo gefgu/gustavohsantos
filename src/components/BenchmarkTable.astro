@@ -1,0 +1,229 @@
+---
+/**
+ * A library against Fastkit-Mobility, over growing inputs, for one or more metrics.
+ * Pass the measured times in milliseconds; speed-ups and units are worked out at build time.
+ */
+type Props = {
+  /** The library being compared, for example "PedPy". */
+  baseline: string;
+  /** Metric names, in the order of each row's `times`. */
+  metrics: string[];
+  rows: {
+    positions: number;
+    tours: number;
+    /** One [baseline, Fastkit-Mobility] pair per metric, in milliseconds. */
+    times: [number, number][];
+  }[];
+  /** Short visible caption: the data and what was measured. */
+  caption?: string;
+};
+
+const { baseline, metrics, rows, caption } = Astro.props;
+
+const ratio = ([slow, fast]: [number, number]) => slow / fast;
+const all = rows.flatMap((row) => row.times.map(ratio));
+const max = Math.max(...all);
+// Headline the largest input, with the range across all sizes beside it.
+const largest = rows.reduce((a, b) => (b.positions > a.positions ? b : a));
+const summary = metrics.map((_, i) => {
+  const ratios = rows.map((row) => ratio(row.times[i]));
+  return { now: ratio(largest.times[i]), low: Math.min(...ratios), high: Math.max(...ratios) };
+});
+
+const time = (ms: number) =>
+  ms >= 1000 ? `${(ms / 1000).toFixed(ms >= 10000 ? 1 : 2)} s` : `${ms.toFixed(ms >= 100 ? 0 : ms >= 10 ? 1 : 2)} ms`;
+const factor = (x: number) => `${x.toFixed(x >= 10 ? 0 : 1)}×`;
+const count = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : `${(n / 1e3).toFixed(n >= 1e5 ? 0 : 1)}k`);
+---
+
+<figure class="bench not-prose">
+  <div class="heroes">
+    {metrics.map((metric, i) => (
+      <div class="hero">
+        <strong>{factor(summary[i].now)}</strong>
+        <span>
+          faster than {baseline} on {metric.toLowerCase()}, at {count(largest.positions)} positions
+          <small>{factor(summary[i].low)} to {factor(summary[i].high)} across sizes</small>
+        </span>
+      </div>
+    ))}
+  </div>
+
+  <div class="scroll" role="region" aria-label={`${baseline} and Fastkit-Mobility run times`} tabindex="0">
+    <table>
+      <caption class="sr-only">Run time of {baseline} and Fastkit-Mobility by input size</caption>
+      <colgroup><col /></colgroup>
+      {metrics.map(() => <colgroup span="3" />)}
+      <thead>
+        <tr>
+          <th rowspan="2" scope="col" class="size">Positions</th>
+          {metrics.map((metric) => <th colspan="3" scope="colgroup" class="group">{metric}</th>)}
+        </tr>
+        <tr>
+          {metrics.map(() => (
+            <Fragment>
+              <th scope="col" class="start">{baseline}</th>
+              <th scope="col" class="ours">Fastkit-Mobility</th>
+              <th scope="col" class="gain">Speed-up</th>
+            </Fragment>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr>
+            <th scope="row" class="size">
+              <span>{count(row.positions)}</span>
+              <small>{row.tours.toLocaleString("en")} tours</small>
+            </th>
+            {row.times.map((pair) => (
+              <Fragment>
+                <td class="start base">{time(pair[0])}</td>
+                <td class="ours">{time(pair[1])}</td>
+                <td class="gain">
+                  <span class="bar" style={`--w: ${(ratio(pair) / max) * 100}%`}>
+                    <span>{factor(ratio(pair))}</span>
+                  </span>
+                </td>
+              </Fragment>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <p class="hint" aria-hidden="true">Scroll sideways for more →</p>
+
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .bench {
+    container-type: inline-size;
+    margin-block: 2rem;
+    margin-inline: 0;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+  }
+  .heroes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .hero {
+    flex: 1 1 14rem;
+    border: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.8rem 1.1rem;
+    border-radius: 10px;
+    background: #0f1115;
+    color: #e6e6e3;
+  }
+  .hero strong {
+    color: #ffcc00;
+    font-size: 2.2rem;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+  }
+  .hero span { font-size: 0.75rem; }
+  .hero small { display: block; color: #a8a8a3; }
+  .hint { display: none; }
+  .scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  @container (max-width: 40em) {
+    .hero { padding: 0.5rem 0.8rem; }
+    .hero strong { font-size: 1.7rem; }
+    .bench .hint { display: block; margin: 0.3rem 0 0; color: var(--mut); font-size: 0.7rem; text-align: right; }
+  }
+  .scroll {
+    overflow-x: auto;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+  }
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+  th, td {
+    padding: 0.4rem 0.6rem;
+    text-align: right;
+    border-bottom: 1px solid var(--rule);
+  }
+  tbody tr:last-child > * { border-bottom: 0; }
+  thead th {
+    background: var(--code);
+    color: var(--mut);
+    font-weight: 600;
+  }
+  thead .group {
+    text-align: center;
+    color: var(--fg);
+    font-size: 0.8rem;
+    font-weight: 800;
+    border-left: 2px solid var(--rule);
+  }
+  thead .ours {
+    color: var(--fg);
+    box-shadow: inset 0 -3px #ffcc00;
+  }
+  .start { border-left: 2px solid var(--rule); }
+  .size {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    text-align: left;
+    background: var(--bg);
+  }
+  thead .size { background: var(--code); }
+  .size span { display: block; font-weight: 800; }
+  .size small { color: var(--mut); font-weight: 400; }
+  .base { color: var(--mut); }
+  td.ours {
+    font-weight: 700;
+    background: color-mix(in srgb, #ffcc00 10%, transparent);
+  }
+  .gain { min-width: 6rem; }
+  .bar {
+    display: block;
+    position: relative;
+    padding: 0.15rem 0.4rem;
+    text-align: left;
+    font-weight: 800;
+  }
+  .bar::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--w);
+    border-radius: 4px;
+    background: #ffcc00;
+    opacity: 0.55;
+  }
+  .bar span { position: relative; }
+  /* Dark mode: solid bars. The label is dark on the bar and light beyond it, so the bar sits beside it. */
+  :global(html.dark) .bar::before { opacity: 1; top: auto; height: 3px; }
+  tbody tr:hover > * { background-color: var(--code); }
+  figcaption {
+    margin-top: 0.5rem;
+    color: var(--mut);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  @media (min-width: 1100px) {
+    .bench {
+      width: min(calc(100vw - 3rem), 1100px);
+      position: relative;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+  }
+</style>

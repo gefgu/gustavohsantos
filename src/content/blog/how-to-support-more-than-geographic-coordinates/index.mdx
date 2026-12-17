@@ -1,0 +1,86 @@
+---
+title: "How to support more than geographic coordinates in Fastkit-Mobility?"
+description: "What it takes to support projected and arbitrary x/y coordinates, why indoor mobility data makes it interesting, and how PedPy compares."
+date: 2026-12-17
+---
+
+import Figure from "@components/Figure.astro";
+import BenchmarkTable from "@components/BenchmarkTable.astro";
+import projections from "./projections.png";
+import flatArrays from "./flat_arrays.png";
+import museumLayout from "./museum_layout.png";
+import museumHeatmap from "./museum_heatmap.png";
+import museumTransitions from "./museum_transitions.png";
+
+This is another request from the [scikit-mobility](https://github.com/scikit-mobility/scikit-mobility/) team, who asked me what would be the best way to support other coordinate systems, like a cartesian x/y, on Fastkit-Mobility.
+
+If you've been reading the last posts, or know anything about the current Fastkit-Mobility (December 2026), you will have noticed that it accepts lat/lon columns and only works with this kind of data. As my use cases used only lat/lon data, I found no reason to use projections in my recent work (but I used them in the past...). Interestingly, I thought it would be hard, because I never investigated how projections worked, but I wanted to support the normal kind of projections that we use in spatial work:
+
+<Figure src={projections} alt="Two views of Curitiba. On the left, a globe centred on South America with Curitiba marked, in WGS84 longitude and latitude (-49.2733, -25.4284). On the right, the street map of central Curitiba projected to UTM zone 22S, with a grid labelled in metres; the same point is at easting 673,648 and northing 7,186,491." caption="Land: Natural Earth. Streets: © OpenStreetMap contributors." />
+
+When working on [How to make movingpandas 10x faster?](https://gustavohsantos.com/blog/how-to-make-movingpandas-10x-faster/), I noticed that the library supports different kinds of projections, and the only thing they do is an if/else:
+
+```python
+if self.is_latlon:
+	d = Geod(ellps="WGS84").inv(x[:-1], y[:-1], x[1:], y[1:])[2]
+else:
+	d = np.hypot(np.diff(x), np.diff(y), out=v)
+```
+
+And they are even nice enough to convert it to your desired unit, like from meters/second to feet/hour (if you want this kind of thing):
+
+```python
+d *= conversion.crs / conversion.distance
+```
+
+So, for some reason (ignorance), I believed that working with projections and arbitrary x/y systems would be complex. Luckily, it seems to be a matter of accepting two arrays of x and y, computing the easy to SIMD-optimize euclidean distance, and adding unit conversion for the user!
+
+<Figure src={flatArrays} alt="Four positions in Curitiba stored two ways. Left: arrays of longitude and latitude on a curved surface, with the haversine formula, giving distances of 249.6, 325.0 and 279.2 metres. Right: arrays of x and y in UTM metres on a flat grid, with d = hypot(dx, dy), giving 249.6, 323.8 and 279.6 metres." caption="Curvature is exaggerated. UTM matches the ellipsoid here; haversine's sphere is off by about 1 m." />
+
+---
+
+To confirm that it would be easy enough, I looked at the [GeoArrow specification](https://geoarrow.org/format.html). For projections and arbitrary x/y systems, they just use these flat arrays, and even support z and m dimensions. So it is just a matter of working with these flat arrays for the operations.
+
+---
+
+Now, why would it be interesting to support arbitrary x/y systems? I looked for some use cases, and found this [amazing recent paper](https://link.springer.com/article/10.1007/s41019-026-00358-6) (with an open [dataset](https://zenodo.org/records/19681005)) and this awesome [library](https://github.com/PedestrianDynamics/PedPy). Let's first explore the idea of the paper.
+
+Suppose you're a museum curator. How do you create the best experience for the visitors? Well... I suppose there are some guidelines and expertise in the field, but as a computer guy, I suggest looking at the data. The cool thing that [this paper](https://link.springer.com/article/10.1007/s41019-026-00358-6) did was to put a tag on some of the museum's visitors and track their positions. In this way, you have the mobility data of the museum. Then, you can compute the usual metrics, like stay locations and waiting times, to understand how much time people spend at each Point of Interest (a POI is like a specific exhibit) and the transitions between them:
+
+<Figure src={museumHeatmap} alt="Density heatmap of all tracked positions over the floor plan of the museum area. Tables are labelled with letters; the hottest spots are along table B, the benches H and L, and table F." caption="Where visitors were: density of all tracked positions. Fig. 5 of Vecchia et al. (2026), cropped." />
+
+<Figure src={museumTransitions} alt="Graph of the order of visits between tables. Each table shows the percentage of tours that start and end there, and arrows show the two most likely next tables. The strongest transitions are R to T at 47% and F to E at 41%; 36% of tours start at F." caption="Order of visits, in percent (green: start, red: end). Fig. 16 of Vecchia et al. (2026), cropped." />
+
+The paper discusses a lot of other interesting analyses, but the key is that indoor mobility data is a thing, it is very interesting, and it is a lot easier to process than geographic data (no trigonometry). The x/y system can be represented by the flat buffers that I discussed before:
+
+<Figure src={museumLayout} alt="Top: photo of the museum exhibition area with visitors, tables, benches and a hanging globe. Bottom: floor plan of the same area with three zones (sponsor, main and entry), the tables and exhibits, the positioning anchors and the x/y axes of the local reference system." caption="The museum and its local x/y reference system. Fig. 1 of Vecchia et al. (2026), cropped." />
+
+The figures above are from D. Vecchia, F. Hachem, D. Molteni, M. L. Damiani and G. P. Picco, [*Unleashing the Power of UWB for Indoor Mobility Analytics: A Museum Case Study*](https://doi.org/10.1007/s41019-026-00358-6), Data Science and Engineering (2026), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+---
+
+And there is even a nice open-source library for analyzing pedestrian movements: [PedPy](https://github.com/PedestrianDynamics/PedPy), which already applies some nice vectorization methods and has a lot of specific and cool methods for pedestrian movement. Check it out!
+
+While I will make Fastkit-Mobility support projections and arbitrary x/y systems, I decided to investigate if it would be worthwhile to make Fastkit-Mobility incorporate PedPy's behavior. The Fastkit-Mobility architecture benefits from Rust optimizations and zero-copy besides the vectorization, so I asked GPT-Sol 6.2 in Codex to re-implement two metrics of PedPy with the Fastkit architecture. Then, I asked it to benchmark them on the [museum's indoor dataset](https://zenodo.org/records/19681005). Of course, Fastkit-Mobility is faster:
+
+<BenchmarkTable
+  baseline="PedPy"
+  metrics={["Walking speed", "Anomaly correction"]}
+  caption="Museum indoor dataset (Vecchia et al., 2026). Median wall-clock time per public API call after one untimed warmup, on an Intel Core i7-10700 @ 2.90 GHz. Timed runs per size: 15 for speed, 3 for anomaly correction. Bars share one scale."
+  rows={[
+    { tours: 3, positions: 6734, times: [[6.514, 0.645], [7.95, 1.25]] },
+    { tours: 15, positions: 41803, times: [[16.518, 1.072], [55.00, 1.53]] },
+    { tours: 60, positions: 184865, times: [[60.589, 2.699], [189.75, 4.47]] },
+    { tours: 200, positions: 514598, times: [[162.828, 7.005], [592.67, 11.48]] },
+    { tours: 400, positions: 1071621, times: [[334.154, 13.930], [1160.38, 26.83]] },
+    { tours: 600, positions: 1654330, times: [[509.448, 19.663], [2061.54, 47.52]] },
+    { tours: 800, positions: 2183941, times: [[688.121, 26.266], [2961.04, 57.11]] },
+    { tours: 1000, positions: 2740994, times: [[845.316, 32.696], [4084.66, 87.04]] },
+    { tours: 1200, positions: 3345570, times: [[1030.660, 37.935], [5154.07, 107.05]] },
+    { tours: 1400, positions: 4075262, times: [[1244.236, 49.377], [6809.47, 112.92]] },
+    { tours: 1600, positions: 4692372, times: [[1502.323, 57.288], [8282.39, 124.18]] },
+    { tours: 1851, positions: 5442786, times: [[1743.804, 72.743], [10492.62, 156.63]] },
+  ]}
+/>
+
+The interesting thing is that, while Fastkit-Mobility is 6 to 67 times faster, PedPy handles millions of positions in about 0.3 to 10 seconds, which is kind of ok, and the project is actively maintained. Instead of re-implementing it on Fastkit-Mobility, I will just make a post about "How to make PedPy faster?", because it still makes some of the same performance mistakes of [movingpandas](https://gustavohsantos.com/blog/how-to-make-movingpandas-10x-faster/) and [scikit-mobility](https://gustavohsantos.com/blog/why-fastkit-mobility-is-so-much-faster/).
