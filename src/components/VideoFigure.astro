@@ -1,0 +1,111 @@
+---
+interface Props {
+  src: string;
+  width: number;
+  height: number;
+  description: string;
+}
+
+const { src, width, height, description } = Astro.props;
+---
+
+<figure class="video-figure">
+  <site-video>
+    <div class="player">
+      <video src={src} width={width} height={height} aria-label={description}
+        autoplay muted loop playsinline controls preload="auto"></video>
+      <div class="overlay" hidden>
+        <p role="status"></p>
+        <button type="button" hidden>Retry video</button>
+      </div>
+    </div>
+  </site-video>
+  <figcaption>{description}</figcaption>
+</figure>
+
+<script>
+  class SiteVideo extends HTMLElement {
+    connectedCallback() {
+      const video = this.querySelector("video")!;
+      const overlay = this.querySelector<HTMLDivElement>(".overlay")!;
+      const status = this.querySelector("p")!;
+      const retry = this.querySelector("button")!;
+
+      const updateStatus = () => {
+        overlay.hidden = !video.error && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA;
+        retry.hidden = !video.error;
+        status.textContent = overlay.hidden
+          ? ""
+          : video.error ? "The video could not load." : "Loading video…";
+      };
+
+      const startPlayback = () => {
+        // Set the live property after Astro inserts the video during navigation.
+        video.muted = true;
+        void video.play().catch(() => {
+          // If autoplay is blocked, the native controls can start playback.
+        });
+      };
+
+      video.addEventListener("loadeddata", updateStatus);
+      video.addEventListener("playing", updateStatus);
+      video.addEventListener("error", updateStatus);
+      retry.addEventListener("click", () => {
+        video.load();
+        updateStatus();
+        startPlayback();
+      });
+
+      updateStatus();
+      startPlayback();
+    }
+  }
+
+  customElements.define("site-video", SiteVideo);
+</script>
+
+<style>
+  site-video,
+  video {
+    display: block;
+  }
+
+  .player {
+    position: relative;
+    background: #202124;
+  }
+
+  video {
+    width: 100%;
+    height: auto;
+    margin: 0;
+  }
+
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.5rem;
+    color: #fff;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .overlay[hidden] {
+    display: none;
+  }
+
+  .overlay p {
+    margin: 0;
+  }
+
+  button {
+    pointer-events: auto;
+    background: #202124;
+    border: 1px solid currentColor;
+    border-radius: 0.25rem;
+    padding: 0.25rem 0.75rem;
+  }
+</style>
